@@ -51,6 +51,11 @@ export default function DataCollectionForm() {
   };
 
   const onSubmit = async (data: any) => {
+    if (currentStep < STEPS.length) {
+      await nextStep();
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const getCircularReplacer = () => {

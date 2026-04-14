@@ -22,7 +22,7 @@ export function BasicInfoStep() {
               type="text" 
               {...register("interviewerCode", { required: true })} 
               className="w-full bg-transparent border-none p-0 text-xl font-bold text-primary placeholder:text-outline-variant focus:ring-0" 
-              placeholder="Enter interviewer code (e.g., INT-001)" 
+              placeholder="e.g. INT-001" 
             />
           </div>
         </div>
@@ -35,7 +35,7 @@ export function BasicInfoStep() {
               type="text" 
               {...register("outletId", { required: true })} 
               className="w-full bg-transparent border-none p-0 text-xl font-bold text-primary placeholder:text-outline-variant focus:ring-0" 
-              placeholder="Enter outlet ID (e.g., OUTLET-001)" 
+              placeholder="e.g. OUTLET-001" 
             />
           </div>
         </div>

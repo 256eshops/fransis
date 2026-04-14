@@ -1,0 +1,6 @@
+{
+  "name": "Malaria Data Collection App",
+  "description": "A data collection app for malaria treatment observation in Wakiso and Kayunga districts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

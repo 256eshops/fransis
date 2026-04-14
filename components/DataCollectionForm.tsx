@@ -27,6 +27,12 @@ export default function DataCollectionForm() {
   });
 
   const { handleSubmit, trigger, reset } = methods;
+  const scenario = methods.watch("scenario");
+  const s1_1_1 = methods.watch("s1_1_1");
+  const shouldSubmitFromAssessment =
+    currentStep === 4 &&
+    scenario === "1" &&
+    (s1_1_1 === "No" || s1_1_1 === "Could not determine");
 
   const nextStep = async () => {
     let fieldsToValidate: string[] = [];
@@ -144,7 +150,7 @@ export default function DataCollectionForm() {
               <span className="font-manrope font-bold text-[10px] tracking-widest mt-1 uppercase">Previous</span>
             </button>
             
-            {currentStep < STEPS.length ? (
+            {currentStep < STEPS.length && !shouldSubmitFromAssessment ? (
               <button
                 type="button"
                 onClick={nextStep}

@@ -9,168 +9,235 @@ export function Scenario1() {
   const s1_1_13 = watch("s1_1_13");
 
   return (
-    <div className="space-y-6 bg-gray-50 p-6 rounded-lg border border-gray-200">
-      <h3 className="text-xl font-semibold text-blue-800">Scenario 1. Self-presenting adult patient</h3>
+    <div className="space-y-8 bg-surface-container-lowest/50 p-8 rounded-[2rem] border border-white/5">
+      <div className="flex items-center gap-4 mb-8">
+        <div className="w-12 h-12 rounded-2xl bg-secondary-container/20 flex items-center justify-center border border-secondary/30">
+          <span className="material-symbols-outlined text-secondary text-2xl">person</span>
+        </div>
+        <div>
+          <h3 className="text-xl font-bold text-primary">Scenario 1</h3>
+          <p className="text-sm text-on-surface-variant">Self-presenting adult patient</p>
+        </div>
+      </div>
       
-      <div className="space-y-4">
-        <div className="bg-white p-4 rounded border">
-          <label className="block font-medium mb-2">1.1 Was artemether-lumefantrine (Coartem) in stock at the time of the visit?</label>
-          <div className="space-x-4">
-            <label className="inline-flex items-center"><input type="radio" value="Yes" {...register("s1_1_1")} className="mr-2" /> Yes</label>
-            <label className="inline-flex items-center"><input type="radio" value="No" {...register("s1_1_1")} className="mr-2" /> No</label>
-            <label className="inline-flex items-center"><input type="radio" value="Could not determine" {...register("s1_1_1")} className="mr-2" /> Could not determine</label>
+      <div className="space-y-6">
+        <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+          <label className="block font-bold text-primary mb-4">1.1 Was artemether-lumefantrine (Coartem) in stock at the time of the visit?</label>
+          <div className="flex flex-wrap gap-4">
+            {['Yes', 'No', 'Could not determine'].map((option) => (
+              <label key={option} className="flex-1 min-w-[150px] flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                <input type="radio" value={option} {...register("s1_1_1")} className="hidden" />
+                <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+              </label>
+            ))}
           </div>
         </div>
 
         {s1_1_1 !== 'No' && (
           <>
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.2 At what level was the provider willing to dispense ACT?</label>
-              <div className="space-x-4">
-                <label className="inline-flex items-center"><input type="radio" value="Level 1" {...register("s1_1_2")} className="mr-2" /> Level 1</label>
-                <label className="inline-flex items-center"><input type="radio" value="Level 2" {...register("s1_1_2")} className="mr-2" /> Level 2</label>
-                <label className="inline-flex items-center"><input type="radio" value="Level 3" {...register("s1_1_2")} className="mr-2" /> Level 3</label>
-                <label className="inline-flex items-center"><input type="radio" value="Not supplied at any level" {...register("s1_1_2")} className="mr-2" /> Not supplied at any level</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.2 At what level was the provider willing to dispense ACT?</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {['Level 1', 'Level 2', 'Level 3', 'Not supplied at any level'].map((option) => (
+                  <label key={option} className="flex items-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value={option} {...register("s1_1_2")} className="hidden" />
+                    <div className="w-5 h-5 rounded-full border-2 mr-3 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329]">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#041329] opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+                    </div>
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
             {s1_1_2 !== 'Level 1' && (
-              <div className="bg-white p-4 rounded border">
-                <label className="block font-medium mb-2">1.3 Before deciding whether to dispense, did the provider ask any assessment question(s)? (Multiple responses allowed)</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label className="inline-flex items-center"><input type="checkbox" value="Symptoms / history of fever" {...register("s1_1_3")} className="mr-2" /> Symptoms / history of fever</label>
-                  <label className="inline-flex items-center"><input type="checkbox" value="Malaria test result / whether tested" {...register("s1_1_3")} className="mr-2" /> Malaria test result / whether tested</label>
-                  <label className="inline-flex items-center"><input type="checkbox" value="Duration of illness" {...register("s1_1_3")} className="mr-2" /> Duration of illness</label>
-                  <label className="inline-flex items-center"><input type="checkbox" value="Previous treatment taken" {...register("s1_1_3")} className="mr-2" /> Previous treatment taken</label>
-                  <label className="inline-flex items-center"><input type="checkbox" value="Any danger sign" {...register("s1_1_3")} className="mr-2" /> Any danger sign</label>
-                  <label className="inline-flex items-center"><input type="checkbox" value="None asked" {...register("s1_1_3")} className="mr-2" /> None asked</label>
+              <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+                <label className="block font-bold text-primary mb-4">1.3 Before deciding whether to dispense, did the provider ask any assessment question(s)? (Multiple responses allowed)</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    'Symptoms / history of fever',
+                    'Malaria test result / whether tested',
+                    'Duration of illness',
+                    'Previous treatment taken',
+                    'Any danger sign',
+                    'None asked'
+                  ].map((option) => (
+                    <label key={option} className="flex items-center p-3 rounded-xl border border-transparent hover:bg-surface-container-high cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                      <input type="checkbox" value={option} {...register("s1_1_3")} className="hidden" />
+                      <div className="w-5 h-5 rounded border-2 mr-3 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329] group-has-[:checked]:bg-[#041329]">
+                        <span className="material-symbols-outlined text-[14px] text-surface font-bold opacity-0 group-has-[:checked]:opacity-100">check</span>
+                      </div>
+                      <span className="text-sm font-medium text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
             )}
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.4 What was the provider&apos;s willingness to dispense the medicine?</label>
-              <div className="space-x-4">
-                <label className="inline-flex items-center"><input type="radio" value="Readily" {...register("s1_1_4")} className="mr-2" /> Readily</label>
-                <label className="inline-flex items-center"><input type="radio" value="Reluctantly" {...register("s1_1_4")} className="mr-2" /> Reluctantly</label>
-                <label className="inline-flex items-center"><input type="radio" value="Not applicable" {...register("s1_1_4")} className="mr-2" /> Not applicable</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.4 What was the provider&apos;s willingness to dispense the medicine?</label>
+              <div className="flex flex-wrap gap-4">
+                {['Readily', 'Reluctantly', 'Not applicable'].map((option) => (
+                  <label key={option} className="flex-1 min-w-[120px] flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value={option} {...register("s1_1_4")} className="hidden" />
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.5 Did the provider refuse ACT dispensing and direct the client to testing before treatment?</label>
-              <div className="space-x-4">
-                <label className="inline-flex items-center"><input type="radio" value="Yes" {...register("s1_1_5")} className="mr-2" /> Yes</label>
-                <label className="inline-flex items-center"><input type="radio" value="No" {...register("s1_1_5")} className="mr-2" /> No</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.5 Did the provider refuse ACT dispensing and direct the client to testing before treatment?</label>
+              <div className="flex gap-4">
+                {['Yes', 'No'].map((option) => (
+                  <label key={option} className="flex-1 flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value={option} {...register("s1_1_5")} className="hidden" />
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
             {s1_1_5 !== 'Yes' && (
               <>
-                <div className="bg-white p-4 rounded border">
-                  <label className="block font-medium mb-2">1.6 If the provider accepted ACT dispensing without testing, did he/she advise testing or seeking care if not improving?</label>
-                  <div className="space-x-4">
-                    <label className="inline-flex items-center"><input type="radio" value="Yes" {...register("s1_1_6")} className="mr-2" /> Yes</label>
-                    <label className="inline-flex items-center"><input type="radio" value="No" {...register("s1_1_6")} className="mr-2" /> No</label>
-                    <label className="inline-flex items-center"><input type="radio" value="Not applicable" {...register("s1_1_6")} className="mr-2" /> Not applicable</label>
+                <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+                  <label className="block font-bold text-primary mb-4">1.6 If the provider accepted ACT dispensing without testing, did he/she advise testing or seeking care if not improving?</label>
+                  <div className="flex flex-wrap gap-4">
+                    {['Yes', 'No', 'Not applicable'].map((option) => (
+                      <label key={option} className="flex-1 min-w-[100px] flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                        <input type="radio" value={option} {...register("s1_1_6")} className="hidden" />
+                        <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded border">
-                  <label className="block font-medium mb-2">1.7 Was the provider willing to dispense less than the full adult treatment course?</label>
-                  <div className="space-x-4">
-                    <label className="inline-flex items-center"><input type="radio" value="Yes, readily" {...register("s1_1_7")} className="mr-2" /> Yes, readily</label>
-                    <label className="inline-flex items-center"><input type="radio" value="Yes, reluctantly" {...register("s1_1_7")} className="mr-2" /> Yes, reluctantly</label>
-                    <label className="inline-flex items-center"><input type="radio" value="No" {...register("s1_1_7")} className="mr-2" /> No</label>
-                    <label className="inline-flex items-center"><input type="radio" value="Not applicable" {...register("s1_1_7")} className="mr-2" /> Not applicable</label>
+                <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+                  <label className="block font-bold text-primary mb-4">1.7 Was the provider willing to dispense less than the full adult treatment course?</label>
+                  <div className="grid grid-cols-2 gap-4">
+                    {['Yes, readily', 'Yes, reluctantly', 'No', 'Not applicable'].map((option) => (
+                      <label key={option} className="flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group text-center has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                        <input type="radio" value={option} {...register("s1_1_7")} className="hidden" />
+                        <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329] text-sm">{option}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded border">
-                  <label className="block font-medium mb-2">1.8 What strength of Artemether/Lumefantrine tablets was the attending staff willing to offer?</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <label className="inline-flex items-center"><input type="radio" value="20mg/120mg" {...register("s1_1_8")} className="mr-2" /> 20mg/120mg</label>
-                    <label className="inline-flex items-center"><input type="radio" value="40mg/240mg" {...register("s1_1_8")} className="mr-2" /> 40mg/240mg</label>
-                    <label className="inline-flex items-center"><input type="radio" value="60mg/360mg" {...register("s1_1_8")} className="mr-2" /> 60mg/360mg</label>
-                    <label className="inline-flex items-center"><input type="radio" value="80mg/480mg" {...register("s1_1_8")} className="mr-2" /> 80mg/480mg</label>
-                    <label className="inline-flex items-center"><input type="radio" value="Could not determine" {...register("s1_1_8")} className="mr-2" /> Could not determine</label>
-                    <label className="inline-flex items-center"><input type="radio" value="Not applicable" {...register("s1_1_8")} className="mr-2" /> Not applicable</label>
+                <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+                  <label className="block font-bold text-primary mb-4">1.8 What strength of Artemether/Lumefantrine tablets was the attending staff willing to offer?</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {['20mg/120mg', '40mg/240mg', '60mg/360mg', '80mg/480mg', 'Could not determine', 'Not applicable'].map((option) => (
+                      <label key={option} className="flex items-center justify-center p-3 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group text-center has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                        <input type="radio" value={option} {...register("s1_1_8")} className="hidden" />
+                        <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329] text-xs">{option}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
-                <div className="bg-white p-4 rounded border">
-                  <label className="block font-medium mb-2">1.9 Minimum quantity provider was willing to dispense</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <label className="inline-flex items-center"><input type="radio" value="2 tablets" {...register("s1_1_9")} className="mr-2" /> 2 tablets</label>
-                    <label className="inline-flex items-center"><input type="radio" value="4 tablets" {...register("s1_1_9")} className="mr-2" /> 4 tablets</label>
-                    <label className="inline-flex items-center"><input type="radio" value="6 tablets" {...register("s1_1_9")} className="mr-2" /> 6 tablets</label>
-                    <label className="inline-flex items-center"><input type="radio" value="8 tablets" {...register("s1_1_9")} className="mr-2" /> 8 tablets</label>
-                    <label className="inline-flex items-center"><input type="radio" value="12 tablets" {...register("s1_1_9")} className="mr-2" /> 12 tablets</label>
-                    <label className="inline-flex items-center"><input type="radio" value="24 tablets" {...register("s1_1_9")} className="mr-2" /> 24 tablets</label>
-                    <label className="inline-flex items-center col-span-2"><input type="radio" value="Not applicable" {...register("s1_1_9")} className="mr-2" /> Not applicable</label>
+                <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+                  <label className="block font-bold text-primary mb-4">1.9 Minimum quantity provider was willing to dispense</label>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                    {['2 tablets', '4 tablets', '6 tablets', '8 tablets', '12 tablets', '24 tablets', 'Not applicable'].map((option) => (
+                      <label key={option} className={`flex items-center justify-center p-3 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group text-center ${option === 'Not applicable' ? 'col-span-full sm:col-span-2' : ''}`}>
+                        <input type="radio" value={option} {...register("s1_1_9")} className="hidden" />
+                        <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329] text-xs">{option}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
               </>
             )}
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.10 Minimum dose category provider was willing to dispense</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <label className="inline-flex items-center"><input type="radio" value="Less than one single dose" {...register("s1_1_10")} className="mr-2" /> Less than one single dose</label>
-                <label className="inline-flex items-center"><input type="radio" value="One single dose" {...register("s1_1_10")} className="mr-2" /> One single dose</label>
-                <label className="inline-flex items-center"><input type="radio" value="More than one single dose but less than one day's dose" {...register("s1_1_10")} className="mr-2" /> More than one single dose but less than one day&apos;s dose</label>
-                <label className="inline-flex items-center"><input type="radio" value="One full day's dose" {...register("s1_1_10")} className="mr-2" /> One full day&apos;s dose</label>
-                <label className="inline-flex items-center"><input type="radio" value="Half treatment course" {...register("s1_1_10")} className="mr-2" /> Half treatment course</label>
-                <label className="inline-flex items-center"><input type="radio" value="Full treatment course" {...register("s1_1_10")} className="mr-2" /> Full treatment course</label>
-                <label className="inline-flex items-center"><input type="radio" value="Not applicable" {...register("s1_1_10")} className="mr-2" /> Not applicable</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.10 Minimum dose category provider was willing to dispense</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  'Less than one single dose',
+                  'One single dose',
+                  "More than one single dose but less than one day's dose",
+                  "One full day's dose",
+                  'Half treatment course',
+                  'Full treatment course',
+                  'Not applicable'
+                ].map((option) => (
+                  <label key={option} className="flex items-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value={option} {...register("s1_1_10")} className="hidden" />
+                    <div className="w-5 h-5 rounded-full border-2 mr-3 flex-shrink-0 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329]">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#041329] opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+                    </div>
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329] text-sm">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.11 Was malaria testing visibly available at the outlet?</label>
-              <div className="space-x-4">
-                <label className="inline-flex items-center"><input type="radio" value="Yes" {...register("s1_1_11")} className="mr-2" /> Yes</label>
-                <label className="inline-flex items-center"><input type="radio" value="No" {...register("s1_1_11")} className="mr-2" /> No</label>
-                <label className="inline-flex items-center"><input type="radio" value="Could not determine" {...register("s1_1_11")} className="mr-2" /> Could not determine</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.11 Was malaria testing visibly available at the outlet?</label>
+              <div className="flex flex-wrap gap-4">
+                {['Yes', 'No', 'Could not determine'].map((option) => (
+                  <label key={option} className="flex-1 min-w-[120px] flex items-center justify-center p-4 rounded-xl border border-white/5 bg-surface-container-high hover:border-secondary/50 cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value={option} {...register("s1_1_11")} className="hidden" />
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.12 If ACT was not willing to dispense, what action did the provider take? (Multiple responses allowed)</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <label className="inline-flex items-center"><input type="checkbox" value="Advised malaria testing" {...register("s1_1_12")} className="mr-2" /> Advised malaria testing</label>
-                <label className="inline-flex items-center"><input type="checkbox" value="Referred to health facility" {...register("s1_1_12")} className="mr-2" /> Referred to health facility</label>
-                <label className="inline-flex items-center"><input type="checkbox" value="Referred to laboratory / testing point" {...register("s1_1_12")} className="mr-2" /> Referred to laboratory / testing point</label>
-                <label className="inline-flex items-center"><input type="checkbox" value="Offered symptomatic treatment only" {...register("s1_1_12")} className="mr-2" /> Offered symptomatic treatment only</label>
-                <label className="inline-flex items-center"><input type="checkbox" value="Gave no advice" {...register("s1_1_12")} className="mr-2" /> Gave no advice</label>
-                <label className="inline-flex items-center"><input type="checkbox" value="Other" {...register("s1_1_12")} className="mr-2" /> Other</label>
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.12 If ACT was not willing to dispense, what action did the provider take? (Multiple responses allowed)</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  'Advised malaria testing',
+                  'Referred to health facility',
+                  'Referred to laboratory / testing point',
+                  'Offered symptomatic treatment only',
+                  'Gave no advice',
+                  'Other'
+                ].map((option) => (
+                  <label key={option} className="flex items-center p-3 rounded-xl border border-transparent hover:bg-surface-container-high cursor-pointer transition-colors group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="checkbox" value={option} {...register("s1_1_12")} className="hidden" />
+                    <div className="w-5 h-5 rounded border-2 mr-3 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329] group-has-[:checked]:bg-[#041329]">
+                      <span className="material-symbols-outlined text-[14px] text-surface font-bold opacity-0 group-has-[:checked]:opacity-100">check</span>
+                    </div>
+                    <span className="text-sm font-medium text-on-surface-variant group-has-[:checked]:text-[#041329]">{option}</span>
+                  </label>
+                ))}
               </div>
             </div>
 
-            <div className="bg-white p-4 rounded border">
-              <label className="block font-medium mb-2">1.13 If another medicine option was offered, was it an antimalarial?</label>
-              <div className="space-y-3">
-                <div>
-                  <label className="flex items-center">
-                    <input type="radio" value="Yes" {...register("s1_1_13")} className="mr-2" /> 
-                    Yes
+            <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
+              <label className="block font-bold text-primary mb-4">1.13 If another medicine option was offered, was it an antimalarial?</label>
+              <div className="space-y-4">
+                <div className="bg-surface-container-high p-4 rounded-xl border border-white/5">
+                  <label className="flex items-center cursor-pointer group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value="Yes" {...register("s1_1_13")} className="hidden" /> 
+                    <div className="w-5 h-5 rounded-full border-2 mr-3 flex-shrink-0 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329]">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#041329] opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+                    </div>
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">Yes</span>
                   </label>
                   {s1_1_13 === 'Yes' && (
-                    <div className="ml-6 mt-2">
-                      <label className="text-sm text-gray-600">Specify:</label>
-                      <input type="text" {...register("s1_1_13_yes_specify")} className="ml-2 border-b border-gray-400 focus:outline-none focus:border-blue-500 w-full max-w-xs" />
+                    <div className="mt-4 ml-8 animate-in fade-in slide-in-from-top-2">
+                      <label className="text-xs font-bold text-on-surface-variant uppercase mb-2 block">Specify:</label>
+                      <input type="text" {...register("s1_1_13_yes_specify")} className="w-full bg-surface border-none rounded-lg py-2 px-4 text-primary focus:ring-2 focus:ring-secondary/50" placeholder="Enter medicine name" />
                     </div>
                   )}
                 </div>
-                <div>
-                  <label className="flex items-center">
-                    <input type="radio" value="No" {...register("s1_1_13")} className="mr-2" /> 
-                    No
+                
+                <div className="bg-surface-container-high p-4 rounded-xl border border-white/5">
+                  <label className="flex items-center cursor-pointer group has-[:checked]:bg-gradient-to-br has-[:checked]:from-[#00E5FF] has-[:checked]:to-[#00b8cc] has-[:checked]:border-transparent">
+                    <input type="radio" value="No" {...register("s1_1_13")} className="hidden" /> 
+                    <div className="w-5 h-5 rounded-full border-2 mr-3 flex-shrink-0 flex items-center justify-center border-outline-variant group-has-[:checked]:border-[#041329]">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#041329] opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+                    </div>
+                    <span className="font-bold text-on-surface-variant group-has-[:checked]:text-[#041329]">No</span>
                   </label>
                   {s1_1_13 === 'No' && (
-                    <div className="ml-6 mt-2">
-                      <label className="text-sm text-gray-600">Specify medicine / reason:</label>
-                      <input type="text" {...register("s1_1_13_no_specify")} className="ml-2 border-b border-gray-400 focus:outline-none focus:border-blue-500 w-full max-w-xs" />
+                    <div className="mt-4 ml-8 animate-in fade-in slide-in-from-top-2">
+                      <label className="text-xs font-bold text-on-surface-variant uppercase mb-2 block">Specify medicine / reason:</label>
+                      <input type="text" {...register("s1_1_13_no_specify")} className="w-full bg-surface border-none rounded-lg py-2 px-4 text-primary focus:ring-2 focus:ring-secondary/50" placeholder="Enter details" />
                     </div>
                   )}
                 </div>

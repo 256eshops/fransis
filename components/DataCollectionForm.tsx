@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { WizardProgress } from "./WizardProgress";
 import { BasicInfoStep } from "./steps/BasicInfoStep";
 import { OutletDetailsStep } from "./steps/OutletDetailsStep";
 import { ScenarioSelectionStep } from "./steps/ScenarioSelectionStep";
@@ -11,7 +10,7 @@ import { AssessmentStep } from "./steps/AssessmentStep";
 import { OutcomesStep } from "./steps/OutcomesStep";
 
 const STEPS = [
-  { id: 1, name: 'Basic Info' },
+  { id: 1, name: 'Basic Information' },
   { id: 2, name: 'Outlet Details' },
   { id: 3, name: 'Scenario Selection' },
   { id: 4, name: 'Assessment' },
@@ -54,12 +53,33 @@ export default function DataCollectionForm() {
   const onSubmit = async (data: any) => {
     setIsSubmitting(true);
     try {
+      const getCircularReplacer = () => {
+        const seen = new WeakSet();
+        return (key: string, value: any) => {
+          if (typeof value === "object" && value !== null) {
+            if (seen.has(value)) {
+              return "[Circular]";
+            }
+            seen.add(value);
+          }
+          if (value instanceof HTMLElement) {
+            console.error(`Field ${key} is an HTMLElement!`, value);
+            return '[HTMLElement]';
+          }
+          if (value && typeof value === 'object' && 'nativeEvent' in value) {
+            console.error(`Field ${key} is an Event!`, value);
+            return '[Event]';
+          }
+          return value;
+        };
+      };
+
       const response = await fetch('/api/data', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(data, getCircularReplacer()),
       });
       
       if (response.ok) {
@@ -79,11 +99,30 @@ export default function DataCollectionForm() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white shadow rounded-lg">
-      <WizardProgress steps={STEPS} currentStep={currentStep} />
+    <div className="w-full">
+      {/* Progress Indicator */}
+      <div className="mb-12">
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[10px] font-bold tracking-[0.2em] text-secondary uppercase">Mission Progress</span>
+          <span className="text-[10px] font-bold tracking-[0.2em] text-secondary">0{currentStep} / 0{STEPS.length}</span>
+        </div>
+        <div className="h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+          <div 
+            className="h-full bg-gradient-to-r from-secondary to-secondary-container shadow-[0_0_10px_rgba(0,227,253,0.5)] transition-all duration-500"
+            style={{ width: `${(currentStep / STEPS.length) * 100}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {/* Step Header */}
+      <section className="mb-12">
+        <h1 className="text-display-lg text-4xl md:text-5xl font-extrabold tracking-tighter text-primary leading-none mb-4">
+          {STEPS.find(s => s.id === currentStep)?.name}
+        </h1>
+      </section>
       
       <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8">
+        <form onSubmit={handleSubmit(onSubmit)}>
           
           <div className="min-h-[400px]">
             {currentStep === 1 && <BasicInfoStep />}
@@ -93,34 +132,38 @@ export default function DataCollectionForm() {
             {currentStep === 5 && <OutcomesStep />}
           </div>
 
-          <div className="mt-8 pt-6 border-t flex justify-between">
+          {/* Bottom Navigation Shell */}
+          <nav className="bg-[#27354c]/30 backdrop-blur-2xl fixed bottom-0 left-0 w-full h-20 z-50 flex justify-around items-center px-4 pb-safe rounded-t-2xl border-t border-white/10 shadow-[0_-8px_32px_rgba(0,0,0,0.4)]">
             <button
               type="button"
               onClick={prevStep}
               disabled={currentStep === 1 || isSubmitting}
-              className="px-6 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className={`flex flex-col items-center justify-center px-8 py-2 transition-all active:scale-98 active:brightness-110 ${currentStep === 1 || isSubmitting ? 'text-[#bac9cc] opacity-30 cursor-not-allowed' : 'text-[#bac9cc] opacity-80 hover:bg-white/5'}`}
             >
-              Previous
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 0" }}>arrow_back_ios</span>
+              <span className="font-manrope font-bold text-[10px] tracking-widest mt-1 uppercase">Previous</span>
             </button>
             
             {currentStep < STEPS.length ? (
               <button
                 type="button"
                 onClick={nextStep}
-                className="px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="flex flex-col items-center justify-center bg-gradient-to-br from-[#00E5FF] to-[#00b8cc] text-[#041329] rounded-xl px-12 py-2 shadow-[0_0_15px_rgba(0,229,255,0.4)] hover:opacity-90 transition-all active:scale-98 active:brightness-110"
               >
-                Next
+                <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>arrow_forward_ios</span>
+                <span className="font-manrope font-bold text-[10px] tracking-widest mt-1 uppercase">Next</span>
               </button>
             ) : (
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+                className="flex flex-col items-center justify-center bg-gradient-to-br from-[#00E5FF] to-[#00b8cc] text-[#041329] rounded-xl px-12 py-2 shadow-[0_0_15px_rgba(0,229,255,0.4)] hover:opacity-90 transition-all active:scale-98 active:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? "Saving..." : "Submit Data"}
+                <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>upload</span>
+                <span className="font-manrope font-bold text-[10px] tracking-widest mt-1 uppercase">{isSubmitting ? "Saving..." : "Submit"}</span>
               </button>
             )}
-          </div>
+          </nav>
         </form>
       </FormProvider>
     </div>

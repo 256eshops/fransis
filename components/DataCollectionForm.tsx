@@ -41,6 +41,7 @@ export default function DataCollectionForm() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [showMissingFieldsBanner, setShowMissingFieldsBanner] = useState(true);
   
   const methods = useForm({
     mode: "onChange"
@@ -164,12 +165,15 @@ export default function DataCollectionForm() {
     
     if (isStepValid && hasAllRequiredValues) {
       setMissingFields([]);
+      setShowMissingFieldsBanner(true);
       setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
       window.scrollTo(0, 0);
     } else if (!hasAllRequiredValues) {
       setMissingFields(missing);
+      setShowMissingFieldsBanner(true);
     } else {
       setMissingFields(fieldsToValidate);
+      setShowMissingFieldsBanner(true);
     }
   };
 
@@ -266,9 +270,18 @@ export default function DataCollectionForm() {
           </div>
 
           {/* Bottom Navigation Shell */}
-          {missingFields.length > 0 && (
+          {missingFields.length > 0 && showMissingFieldsBanner && (
             <div className="fixed bottom-24 left-4 right-4 z-50 rounded-xl border border-warning/40 bg-warning-container/20 px-4 py-3 text-warning backdrop-blur-xl">
-              <p className="text-xs font-bold uppercase tracking-wide mb-1">Please complete these fields:</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-wide mb-1">Please complete these fields:</p>
+                <button
+                  type="button"
+                  onClick={() => setShowMissingFieldsBanner(false)}
+                  className="text-xs font-bold uppercase tracking-wide text-warning/90 hover:text-warning"
+                >
+                  Close
+                </button>
+              </div>
               <p className="text-xs break-words">{readableMissingFields.join(", ")}</p>
             </div>
           )}

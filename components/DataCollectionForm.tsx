@@ -101,7 +101,6 @@ export default function DataCollectionForm() {
       window.scrollTo(0, 0);
     } else if (!hasAllRequiredValues) {
       setMissingFields(missing);
-      alert("Please complete all required entries before continuing.");
     } else {
       setMissingFields(fieldsToValidate);
     }
@@ -200,6 +199,13 @@ export default function DataCollectionForm() {
           </div>
 
           {/* Bottom Navigation Shell */}
+          {missingFields.length > 0 && (
+            <div className="fixed bottom-24 left-4 right-4 z-50 rounded-xl border border-warning/40 bg-warning-container/20 px-4 py-3 text-warning backdrop-blur-xl">
+              <p className="text-xs font-bold uppercase tracking-wide mb-1">Please complete these fields:</p>
+              <p className="text-xs break-words">{missingFields.join(", ")}</p>
+            </div>
+          )}
+
           <nav className="bg-[#27354c]/30 backdrop-blur-2xl fixed bottom-0 left-0 w-full h-20 z-50 flex justify-around items-center px-4 pb-safe rounded-t-2xl border-t border-white/10 shadow-[0_-8px_32px_rgba(0,0,0,0.4)]">
             <button
               type="button"

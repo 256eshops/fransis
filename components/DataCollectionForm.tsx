@@ -21,6 +21,7 @@ export default function DataCollectionForm() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
   
   const methods = useForm({
     mode: "onChange"
@@ -87,17 +88,22 @@ export default function DataCollectionForm() {
 
     const isStepValid = await trigger(fieldsToValidate);
     const formValues = getValues();
-    const hasAllRequiredValues = fieldsToValidate.every((field) => {
+    const missing = fieldsToValidate.filter((field) => {
       const value = formValues[field];
-      if (Array.isArray(value)) return value.length > 0;
-      return value !== undefined && value !== null && value !== '';
+      if (Array.isArray(value)) return value.length === 0;
+      return value === undefined || value === null || value === '';
     });
+    const hasAllRequiredValues = missing.length === 0;
     
     if (isStepValid && hasAllRequiredValues) {
+      setMissingFields([]);
       setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
       window.scrollTo(0, 0);
     } else if (!hasAllRequiredValues) {
+      setMissingFields(missing);
       alert("Please complete all required entries before continuing.");
+    } else {
+      setMissingFields(fieldsToValidate);
     }
   };
 
@@ -168,6 +174,11 @@ export default function DataCollectionForm() {
             style={{ width: `${(currentStep / STEPS.length) * 100}%` }}
           ></div>
         </div>
+        {missingFields.length > 0 && (
+          <p className="mt-3 text-xs text-warning font-semibold">
+            Missing before next step: {missingFields.join(", ")}
+          </p>
+        )}
       </div>
 
       {/* Step Header */}

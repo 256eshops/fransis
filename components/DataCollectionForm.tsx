@@ -17,6 +17,25 @@ const STEPS = [
   { id: 5, name: 'Outcomes' }
 ];
 
+const FIELD_LABELS: Record<string, string> = {
+  s2_2_1: "2.1 ACT in stock",
+  s2_2_2: "2.2 First level willing to supply ACT",
+  s2_2_3: "2.3 Assessment questions asked",
+  s2_2_4: "2.7 Willingness to dispense medicine",
+  s2_2_5: "2.4 Refused ACT and referred to testing",
+  s2_2_6: "2.5 Required child physical review",
+  s2_2_7: "2.6 Advised testing/seeking care if not improving",
+  s2_2_8: "2.8 Willing to dispense less than full child course",
+  s2_2_9: "2.9 Artemether/Lumefantrine tablet strength offered",
+  s2_2_10: "2.10 Minimum quantity willing to dispense",
+  s2_2_11: "2.11 Minimum dose category willing to dispense",
+  s2_2_12: "2.12 Malaria testing visibly available",
+  s2_2_13: "2.13 Action taken if ACT not dispensed",
+  s2_2_14: "2.14 Another medicine at level 3 was antimalarial",
+  s2_2_14_yes_specify: "2.14 Specify medicine",
+  s2_2_14_no_specify: "2.14 Specify reason"
+};
+
 export default function DataCollectionForm() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
@@ -33,6 +52,7 @@ export default function DataCollectionForm() {
   const s2_2_1 = methods.watch("s2_2_1");
   const s3_3_1 = methods.watch("s3_3_1");
   const values = methods.watch();
+  const readableMissingFields = missingFields.map((field) => FIELD_LABELS[field] ?? field);
   const shouldSubmitFromAssessment =
     currentStep === 4 &&
     ((scenario === "1" && (s1_1_1 === "No" || s1_1_1 === "Could not determine")) ||
@@ -222,7 +242,7 @@ export default function DataCollectionForm() {
         </div>
         {missingFields.length > 0 && (
           <p className="mt-3 text-xs text-warning font-semibold">
-            Missing before next step: {missingFields.join(", ")}
+            Missing before next step: {readableMissingFields.join(", ")}
           </p>
         )}
       </div>
@@ -249,7 +269,7 @@ export default function DataCollectionForm() {
           {missingFields.length > 0 && (
             <div className="fixed bottom-24 left-4 right-4 z-50 rounded-xl border border-warning/40 bg-warning-container/20 px-4 py-3 text-warning backdrop-blur-xl">
               <p className="text-xs font-bold uppercase tracking-wide mb-1">Please complete these fields:</p>
-              <p className="text-xs break-words">{missingFields.join(", ")}</p>
+              <p className="text-xs break-words">{readableMissingFields.join(", ")}</p>
             </div>
           )}
 

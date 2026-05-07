@@ -52,15 +52,28 @@ export default function DataCollectionForm() {
       if (scenario === "1") {
         fieldsToValidate = ['s1_1_1'];
         if (values.s1_1_1 === "Yes") {
-          fieldsToValidate.push('s1_1_2', 's1_1_4', 's1_1_10', 's1_1_11', 's1_1_12', 's1_1_13');
-          if (values.s1_1_2 !== 'Level 1') {
+          fieldsToValidate.push('s1_1_2');
+          const levelOneSupply = values.s1_1_2 === 'Level 1';
+          const nonLevelOnePath = values.s1_1_2 && values.s1_1_2 !== 'Level 1';
+
+          if (nonLevelOnePath) {
             fieldsToValidate.push('s1_1_3', 's1_1_5', 's1_1_6');
           }
-          if (values.s1_1_2 === 'Level 1' || values.s1_1_5 !== 'Yes') {
-            fieldsToValidate.push('s1_1_7', 's1_1_8', 's1_1_9');
+
+          const runDispensingFlow = levelOneSupply || values.s1_1_5 === 'No';
+          if (runDispensingFlow) {
+            fieldsToValidate.push('s1_1_4', 's1_1_7', 's1_1_8', 's1_1_9', 's1_1_10');
           }
-          if (values.s1_1_13 === 'Yes') fieldsToValidate.push('s1_1_13_yes_specify');
-          if (values.s1_1_13 === 'No') fieldsToValidate.push('s1_1_13_no_specify');
+
+          fieldsToValidate.push('s1_1_11');
+          if (values.s1_1_5 === 'Yes') {
+            fieldsToValidate.push('s1_1_12');
+            if (values.s1_1_2 === 'Level 3') {
+              fieldsToValidate.push('s1_1_13');
+              if (values.s1_1_13 === 'Yes') fieldsToValidate.push('s1_1_13_yes_specify');
+              if (values.s1_1_13 === 'No') fieldsToValidate.push('s1_1_13_no_specify');
+            }
+          }
         }
       } else if (scenario === "2") {
         fieldsToValidate = ['s2_2_1'];
@@ -99,9 +112,19 @@ export default function DataCollectionForm() {
       } else if (scenario === "3") {
         fieldsToValidate = ['s3_3_1'];
         if (values.s3_3_1 === 'Yes') {
-          fieldsToValidate.push('s3_3_2_a', 's3_3_2_b', 's3_3_3', 's3_3_4', 's3_3_5', 's3_3_6', 's3_3_7', 's3_3_8', 's3_3_9');
-          if (values.s3_3_9 === 'Yes') fieldsToValidate.push('s3_3_9_yes_specify');
-          if (values.s3_3_9 === 'No') fieldsToValidate.push('s3_3_9_no_specify');
+          fieldsToValidate.push('s3_3_2_a');
+          if (values.s3_3_2_a) fieldsToValidate.push('s3_3_2_b');
+          if (values.s3_3_2_b) fieldsToValidate.push('s3_3_3');
+          if (values.s3_3_3) fieldsToValidate.push('s3_3_4');
+          if (values.s3_3_4) fieldsToValidate.push('s3_3_5');
+          if (values.s3_3_5) fieldsToValidate.push('s3_3_6');
+          if (values.s3_3_6) fieldsToValidate.push('s3_3_7');
+          if (values.s3_3_7) fieldsToValidate.push('s3_3_8');
+          if (values.s3_3_8 && values.s3_3_8.length > 0) {
+            fieldsToValidate.push('s3_3_9');
+            if (values.s3_3_9 === 'Yes') fieldsToValidate.push('s3_3_9_yes_specify');
+            if (values.s3_3_9 === 'No') fieldsToValidate.push('s3_3_9_no_specify');
+          }
         }
       }
     } else if (currentStep === 5) {

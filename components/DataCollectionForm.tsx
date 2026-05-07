@@ -65,9 +65,33 @@ export default function DataCollectionForm() {
       } else if (scenario === "2") {
         fieldsToValidate = ['s2_2_1'];
         if (values.s2_2_1 === 'Yes') {
-          fieldsToValidate.push('s2_2_2', 's2_2_3', 's2_2_4', 's2_2_5');
-          if (values.s2_2_5 && values.s2_2_5 !== 'Yes') {
-            fieldsToValidate.push('s2_2_6', 's2_2_7', 's2_2_8', 's2_2_9', 's2_2_10', 's2_2_11', 's2_2_12', 's2_2_13', 's2_2_14');
+          fieldsToValidate.push('s2_2_2');
+          const levelOneSupply = values.s2_2_2 === 'Level 1';
+          const nonLevelOnePath = values.s2_2_2 && values.s2_2_2 !== 'Level 1';
+
+          if (nonLevelOnePath) {
+            fieldsToValidate.push('s2_2_3', 's2_2_5');
+          }
+
+          const runDispensingFlow = levelOneSupply || values.s2_2_5 === 'No';
+          if (nonLevelOnePath && values.s2_2_5 === 'No') {
+            fieldsToValidate.push('s2_2_6', 's2_2_7');
+          }
+
+          if (runDispensingFlow) {
+            fieldsToValidate.push('s2_2_4', 's2_2_8', 's2_2_9', 's2_2_10', 's2_2_11', 's2_2_12');
+          }
+
+          if (values.s2_2_5 === 'Yes') {
+            fieldsToValidate.push('s2_2_12');
+          }
+
+          if (values.s2_2_12) {
+            fieldsToValidate.push('s2_2_13');
+          }
+
+          if (values.s2_2_13 && values.s2_2_13.length > 0) {
+            fieldsToValidate.push('s2_2_14');
             if (values.s2_2_14 === 'Yes') fieldsToValidate.push('s2_2_14_yes_specify');
             if (values.s2_2_14 === 'No') fieldsToValidate.push('s2_2_14_no_specify');
           }

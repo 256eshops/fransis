@@ -134,6 +134,11 @@ export function Scenario2() {
                   </div>
                 </div>
 
+              </>
+            )}
+
+            {runDispensingFlow && (
+              <>
                 <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
                   <label className="block font-bold text-primary mb-4">2.7. What was the provider&apos;s willingness to dispense the medicine?</label>
                   <div className="flex flex-wrap gap-4">

@@ -17,7 +17,8 @@ export function Scenario2() {
   const refusedBeforeDispensing = s2_2_5 === 'Yes';
   const runDispensingFlow = levelOneSupply || s2_2_5 === 'No';
   const showTestingAvailability = refusedBeforeDispensing || (runDispensingFlow && s2_2_11);
-  const showAlternativeMedicineFollowup = s2_2_2 === 'Level 3' || s2_2_2 === 'Not supplied at any level';
+  const alternativeMedicineEligibleLevels = ['Level 3', 'Not supplied at any level'];
+  const showAlternativeMedicineFollowup = alternativeMedicineEligibleLevels.includes(s2_2_2);
 
   return (
     <div className="space-y-8 bg-surface-container-lowest/50 p-8 rounded-[2rem] border border-white/5">

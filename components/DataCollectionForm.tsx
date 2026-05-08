@@ -132,7 +132,8 @@ export default function DataCollectionForm() {
           fieldsToValidate.push('s2_2_2');
           const levelOneSupply = values.s2_2_2 === 'Level 1';
           const nonLevelOnePath = values.s2_2_2 && values.s2_2_2 !== 'Level 1';
-          const showAlternativeMedicineFollowup = values.s2_2_2 === 'Level 3' || values.s2_2_2 === 'Not supplied at any level';
+          const alternativeMedicineEligibleLevels = ['Level 3', 'Not supplied at any level'];
+          const showAlternativeMedicineFollowup = alternativeMedicineEligibleLevels.includes(values.s2_2_2);
 
           if (nonLevelOnePath) {
             fieldsToValidate.push('s2_2_3', 's2_2_5');

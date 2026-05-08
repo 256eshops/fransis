@@ -150,11 +150,11 @@ export default function DataCollectionForm() {
             fieldsToValidate.push('s2_2_12');
           }
 
-          if (values.s2_2_12) {
+          if (!levelOneSupply && values.s2_2_12) {
             fieldsToValidate.push('s2_2_13');
           }
 
-          if (values.s2_2_13 && values.s2_2_13.length > 0) {
+          if (!levelOneSupply && values.s2_2_13 && values.s2_2_13.length > 0) {
             fieldsToValidate.push('s2_2_14');
             if (values.s2_2_14 === 'Yes') fieldsToValidate.push('s2_2_14_yes_specify');
             if (values.s2_2_14 === 'No') fieldsToValidate.push('s2_2_14_no_specify');

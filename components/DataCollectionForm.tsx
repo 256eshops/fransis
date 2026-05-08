@@ -105,7 +105,10 @@ export default function DataCollectionForm() {
           const nonLevelOnePath = values.s1_1_2 && values.s1_1_2 !== 'Level 1';
 
           if (nonLevelOnePath) {
-            fieldsToValidate.push('s1_1_3', 's1_1_5', 's1_1_6');
+            fieldsToValidate.push('s1_1_3', 's1_1_5');
+            if (values.s1_1_5 === 'No') {
+              fieldsToValidate.push('s1_1_6');
+            }
           }
 
           const runDispensingFlow = levelOneSupply || values.s1_1_5 === 'No';

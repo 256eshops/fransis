@@ -17,6 +17,7 @@ export function Scenario2() {
   const refusedBeforeDispensing = s2_2_5 === 'Yes';
   const runDispensingFlow = levelOneSupply || s2_2_5 === 'No';
   const showTestingAvailability = refusedBeforeDispensing || (runDispensingFlow && s2_2_11);
+  const showAlternativeMedicineFollowup = s2_2_2 === 'Level 3' || s2_2_2 === 'Not supplied at any level';
 
   return (
     <div className="space-y-8 bg-surface-container-lowest/50 p-8 rounded-[2rem] border border-white/5">
@@ -255,7 +256,7 @@ export function Scenario2() {
             </div>
             )}
 
-            {!levelOneSupply && s2_2_13 && s2_2_13.length > 0 && (
+            {showAlternativeMedicineFollowup && s2_2_13 && s2_2_13.length > 0 && (
             <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
               <label className="block font-bold text-primary mb-4">2.14. If another medicine option was offered at level 3, was it an antimalarial?</label>
               <div className="space-y-4">

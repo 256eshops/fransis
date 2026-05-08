@@ -132,6 +132,7 @@ export default function DataCollectionForm() {
           fieldsToValidate.push('s2_2_2');
           const levelOneSupply = values.s2_2_2 === 'Level 1';
           const nonLevelOnePath = values.s2_2_2 && values.s2_2_2 !== 'Level 1';
+          const showAlternativeMedicineFollowup = values.s2_2_2 === 'Level 3' || values.s2_2_2 === 'Not supplied at any level';
 
           if (nonLevelOnePath) {
             fieldsToValidate.push('s2_2_3', 's2_2_5');
@@ -154,7 +155,7 @@ export default function DataCollectionForm() {
             fieldsToValidate.push('s2_2_13');
           }
 
-          if (!levelOneSupply && values.s2_2_13 && values.s2_2_13.length > 0) {
+          if (showAlternativeMedicineFollowup && values.s2_2_13 && values.s2_2_13.length > 0) {
             fieldsToValidate.push('s2_2_14');
             if (values.s2_2_14 === 'Yes') fieldsToValidate.push('s2_2_14_yes_specify');
             if (values.s2_2_14 === 'No') fieldsToValidate.push('s2_2_14_no_specify');

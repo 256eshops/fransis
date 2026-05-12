@@ -39,7 +39,6 @@ export function Scenario3() {
                   <label key={option}><input type="radio" value={option} {...register("s3_3_2")} /> {option}</label>
                 ))}
               </div>
-              <p className="text-red-500 text-sm mt-2">NOTE, NO SKIPPING</p>
             </div>
 
             {s3_3_2 && (

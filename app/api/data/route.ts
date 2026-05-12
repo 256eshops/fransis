@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { Pool } from 'pg';
 
-const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.PRISMA_DATABASE_URL;
+const connectionString = process.env.PRISMA_DATABASE_URL;
 
 const pool = connectionString
   ? new Pool({
@@ -25,7 +25,7 @@ async function ensureTable() {
 export async function GET() {
   if (!pool) {
     return NextResponse.json(
-      { error: 'Database is not configured. Set DATABASE_URL (or POSTGRES_URL/PRISMA_DATABASE_URL).' },
+      { error: 'Database is not configured. Set PRISMA_DATABASE_URL.' },
       { status: 500 },
     );
   }
@@ -52,7 +52,7 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!pool) {
     return NextResponse.json(
-      { error: 'Database is not configured. Set DATABASE_URL (or POSTGRES_URL/PRISMA_DATABASE_URL).' },
+      { error: 'Database is not configured. Set PRISMA_DATABASE_URL.' },
       { status: 500 },
     );
   }

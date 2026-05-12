@@ -18,9 +18,7 @@ View your app in AI Studio: https://ai.studio/apps/716fc872-0dc8-450c-a404-fe2ea
 2. Copy env template and configure secrets:
    `cp .env.example .env.local`
 3. Set `GEMINI_API_KEY` in `.env.local`.
-4. Add your Prisma PostgreSQL connection strings in `.env.local`:
-   - `DATABASE_URL`
-   - `POSTGRES_URL`
+4. Add your Prisma PostgreSQL connection string in `.env.local`:
    - `PRISMA_DATABASE_URL`
 5. Run the app:
    `npm run dev`
@@ -28,11 +26,9 @@ View your app in AI Studio: https://ai.studio/apps/716fc872-0dc8-450c-a404-fe2ea
 
 ## Prisma database
 
-Use your Prisma Data Platform/PostgreSQL URI for all three variables in local development:
+Use your Prisma Data Platform/PostgreSQL URI in local development:
 
 ```env
-DATABASE_URL="postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
-POSTGRES_URL="postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
 PRISMA_DATABASE_URL="postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
 ```
 

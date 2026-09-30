@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const id = Date.now().toString();
+    const id = crypto.randomUUID();
 
     const record = await prisma.data_records.create({
       data: {
@@ -58,6 +58,7 @@ export async function POST(request: Request) {
           enteredByEmail: email ?? null,
           enteredByRole: role,
           enteredAt: new Date().toISOString(),
+          auditVersion: 1,
         },
       },
     });

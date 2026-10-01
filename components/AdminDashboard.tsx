@@ -96,16 +96,16 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
   };
 
   return (
-    <main className="min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto">
+    <main className="min-h-screen pt-24 pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
       <header className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-secondary">{role.replace('_', ' ')} control centre</p>
           <h1 className="text-4xl font-extrabold tracking-tighter text-primary md:text-5xl">Field operations dashboard</h1>
           <p className="mt-3 max-w-3xl text-on-surface-variant">Monitor account-attributed submissions, review data quality, and export an auditable operational dataset.</p>
         </div>
-        <div className="flex gap-3">
-          <Link href="/data" className="rounded-xl border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-widest text-primary hover:bg-white/5">Detailed data</Link>
-          <button type="button" onClick={exportCsv} className="flex items-center gap-2 rounded-xl bg-secondary px-5 py-3 text-xs font-bold uppercase tracking-widest text-on-secondary">
+        <div className="grid grid-cols-2 gap-3 sm:flex">
+          <Link href="/data" className="flex min-h-12 items-center justify-center rounded-xl border border-white/10 px-4 text-center text-xs font-bold uppercase tracking-wider text-primary hover:bg-white/5 sm:px-5 sm:tracking-widest">Detailed data</Link>
+          <button type="button" onClick={exportCsv} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-secondary px-4 text-xs font-bold uppercase tracking-wider text-on-secondary sm:px-5 sm:tracking-widest">
             <Download className="h-4 w-4" /> Export view
           </button>
         </div>
@@ -135,7 +135,35 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
         </div>
 
         {error && <p role="alert" className="border-b border-rose-300/20 bg-rose-300/10 px-6 py-3 text-sm text-rose-200">{error}</p>}
-        <div className="overflow-x-auto">
+        <div className="grid gap-3 p-3 md:hidden">
+          {filteredRecords.map((record) => {
+            const recordStatus = record.approvalStatus ?? 'pending';
+            return (
+              <article key={record.id} className="rounded-xl border border-white/10 bg-surface-container-low p-4">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-primary">{record.outletId ?? 'No outlet ID'}</p>
+                    <p className="mt-1 truncate text-xs text-on-surface-variant">{record.enteredByEmail ?? record.enteredByUserId ?? 'Legacy record'}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase ${STATUS_STYLES[recordStatus]}`}>{recordStatus}</span>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Location</dt><dd className="mt-1 text-primary">{[record.district, record.county].filter(Boolean).join(', ') || '—'}</dd></div>
+                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Scenario</dt><dd className="mt-1 text-primary">{record.scenario ? `Scenario ${record.scenario}` : '—'}</dd></div>
+                  <div className="col-span-2"><dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Submitted (UTC)</dt><dd className="mt-1 text-primary">{new Date(record.enteredAt ?? record.createdAt).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' })}</dd></div>
+                </dl>
+                {canReview ? (
+                  <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
+                    <button type="button" disabled={updatingId === record.id || recordStatus === 'approved'} onClick={() => updateStatus(record.id, 'approved')} className="flex min-h-11 items-center justify-center gap-1 rounded-lg border border-emerald-300/20 text-xs font-bold text-emerald-200 disabled:opacity-30"><Check className="h-4 w-4" /> Approve</button>
+                    <button type="button" disabled={updatingId === record.id || recordStatus === 'rejected'} onClick={() => updateStatus(record.id, 'rejected')} className="flex min-h-11 items-center justify-center gap-1 rounded-lg border border-rose-300/20 text-xs font-bold text-rose-200 disabled:opacity-30"><X className="h-4 w-4" /> Reject</button>
+                    <button type="button" disabled={updatingId === record.id || recordStatus === 'pending'} onClick={() => updateStatus(record.id, 'pending')} className="flex min-h-11 items-center justify-center gap-1 rounded-lg border border-amber-300/20 text-xs font-bold text-amber-200 disabled:opacity-30"><RotateCcw className="h-4 w-4" /> Reset</button>
+                  </div>
+                ) : <p className="mt-4 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-on-surface-variant"><ShieldCheck className="h-4 w-4" /> Read only</p>}
+              </article>
+            );
+          })}
+        </div>
+        <div className="hidden overflow-x-auto md:block">
           <table className="min-w-full divide-y divide-white/10">
             <thead className="bg-surface-container-low">
               <tr>{['Status', 'Collector / account', 'Outlet / location', 'Scenario', 'Submitted (UTC)', 'Review'].map((heading) => <th key={heading} scope="col" className="px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-on-surface-variant">{heading}</th>)}</tr>

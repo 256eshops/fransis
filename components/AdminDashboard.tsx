@@ -13,6 +13,8 @@ export type DashboardRecord = {
   approvalStatus?: ReviewStatus;
   enteredByUserId?: string;
   enteredByEmail?: string | null;
+  collectorName?: string | null;
+  collectorEmail?: string | null;
   enteredByRole?: string;
   enteredAt?: string;
   district?: string;
@@ -55,6 +57,17 @@ function RecordFields({ record }: { record: DashboardRecord }) {
   );
 }
 
+function CollectorIdentity({ record }: { record: DashboardRecord }) {
+  const email = record.collectorEmail || record.enteredByEmail;
+  const name = record.collectorName || email || 'Unknown collector';
+  return (
+    <div className="min-w-0">
+      <p className="break-words font-semibold text-primary">{name}</p>
+      {record.collectorName && email && <p className="mt-1 break-all text-xs text-on-surface-variant">{email}</p>}
+    </div>
+  );
+}
+
 const STATUS_STYLES: Record<ReviewStatus, string> = {
   pending: 'border-amber-300/30 bg-amber-300/10 text-amber-200',
   approved: 'border-emerald-300/30 bg-emerald-300/10 text-emerald-200',
@@ -74,7 +87,7 @@ export default function AdminDashboard({ initialRecords, role, canReview, curren
     return records.filter((record) => {
       const recordStatus = record.approvalStatus ?? 'pending';
       const matchesStatus = status === 'all' || recordStatus === status;
-      const searchable = [record.id, record.outletId, record.facilityName, record.interviewerCode, record.enteredByEmail,
+      const searchable = [record.id, record.outletId, record.facilityName, record.interviewerCode, record.collectorName, record.collectorEmail, record.enteredByEmail,
         record.enteredByUserId, record.district, record.county, record.subCounty, record.scenario]
         .filter(Boolean).join(' ').toLowerCase();
       return matchesStatus && (!normalizedQuery || searchable.includes(normalizedQuery));
@@ -182,7 +195,7 @@ export default function AdminDashboard({ initialRecords, role, canReview, curren
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-primary">{record.outletId ?? 'No outlet ID'}</p>
-                    <p className="mt-1 truncate text-xs text-on-surface-variant">{record.enteredByEmail ?? record.enteredByUserId ?? 'Legacy record'}</p>
+                    <div className="mt-1 text-xs"><CollectorIdentity record={record} /></div>
                   </div>
                   <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase ${STATUS_STYLES[recordStatus]}`}>{recordStatus}</span>
                 </div>
@@ -218,7 +231,7 @@ export default function AdminDashboard({ initialRecords, role, canReview, curren
                   <Fragment key={record.id}>
                   <tr className="align-top hover:bg-white/[0.025]">
                     <td className="px-5 py-4"><span className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold uppercase ${STATUS_STYLES[recordStatus]}`}>{recordStatus}</span></td>
-                    <td className="px-5 py-4 text-sm"><p className="font-semibold text-primary">{record.enteredByEmail ?? 'Email unavailable'}</p><p className="mt-1 max-w-56 truncate font-mono text-xs text-on-surface-variant" title={record.enteredByUserId}>{record.enteredByUserId ?? 'Legacy record'}</p></td>
+                    <td className="px-5 py-4 text-sm"><CollectorIdentity record={record} /></td>
                     <td className="px-5 py-4 text-sm"><p className="font-semibold text-primary">{record.outletId ?? 'No outlet ID'}</p><p className="mt-1 text-on-surface-variant">{[record.district, record.county, record.subCounty].filter(Boolean).join(', ') || 'Location unavailable'}</p></td>
                     <td className="px-5 py-4 text-sm text-on-surface-variant">{record.scenario ? `Scenario ${record.scenario}` : '—'}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-on-surface-variant">{new Date(record.enteredAt ?? record.createdAt).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' })}</td>

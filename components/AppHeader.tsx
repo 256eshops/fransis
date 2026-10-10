@@ -4,12 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { BarChart3, ClipboardList, Database, Menu, X } from 'lucide-react';
+import { BarChart3, ClipboardList, Database, Menu, ShieldCheck, X } from 'lucide-react';
 
 const links = [
   { href: '/', label: 'Collect', icon: ClipboardList },
   { href: '/data', label: 'Data', icon: Database },
   { href: '/dashboard', label: 'Dashboard', icon: BarChart3 },
+  { href: '/account', label: 'Account', icon: ShieldCheck },
 ];
 
 export default function AppHeader() {

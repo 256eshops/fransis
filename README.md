@@ -24,7 +24,13 @@ View your app in AI Studio: https://ai.studio/apps/716fc872-0dc8-450c-a404-fe2ea
 5. Run the app:
    `npm run dev`
 
-All signed-in collectors can read submissions from the same `data_records` table. Each record keeps its collector attribution; only reviewers and admins can change review status.
+All submissions are stored in the same `data_records` table. Collectors can read their own submissions; reviewers and admins can read the full dataset and change review status. Legacy records without collector attribution remain visible to reviewers and admins.
+
+## Super admin and roles
+
+Set `SUPER_ADMIN_CLERK_USER_ID` to the exact `user_...` ID of the intended Clerk account in the deployment environment. Use the Clerk user ID, not an email address. Redeploy after changing the value. Sign in with that account and open `/dashboard`; the account access panel shows the active role, current Clerk user ID, and whether it matches the configured super admin. The dashboard queries every record from the configured PostgreSQL database and can display and export every submitted field. If the dashboard shows zero records, verify that the deployment uses the intended `PRISMA_DATABASE_URL` or `DATABASE_URL` and that the `data_records` table contains rows.
+
+Collectors can submit and read their own records. Reviewers can view and review every record. Admins can also assign collector or reviewer roles in `/admin/users`. The super admin can also assign admin roles. No account can assign another super admin through the app; the environment variable is the sole bootstrap authority. Clerk stores staff roles in backend-controlled public metadata. Role changes are checked on the server and recorded in the target user's private Clerk metadata.
 
 
 ## Prisma database

@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Download, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Download, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import type { AppRole } from '@/lib/auth';
 
 type ReviewStatus = 'pending' | 'approved' | 'rejected';
@@ -24,13 +24,36 @@ export type DashboardRecord = {
   scenario?: string;
   reviewedByEmail?: string | null;
   reviewedAt?: string;
+  [key: string]: unknown;
 };
 
 type Props = {
   initialRecords: DashboardRecord[];
   role: AppRole;
   canReview: boolean;
+  currentUserId: string;
+  superAdminConfigured: boolean;
 };
+
+function formatValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (Array.isArray(value)) return value.map(formatValue).join(', ');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+function RecordFields({ record }: { record: DashboardRecord }) {
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {Object.entries(record).map(([key, value]) => (
+        <div key={key} className="min-w-0 rounded-xl border border-white/5 bg-surface-container-high p-3">
+          <dt className="mb-1 break-words text-xs font-bold text-on-surface-variant">{key}</dt>
+          <dd className="break-words text-sm text-primary">{formatValue(value)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 const STATUS_STYLES: Record<ReviewStatus, string> = {
   pending: 'border-amber-300/30 bg-amber-300/10 text-amber-200',
@@ -38,12 +61,13 @@ const STATUS_STYLES: Record<ReviewStatus, string> = {
   rejected: 'border-rose-300/30 bg-rose-300/10 text-rose-200',
 };
 
-export default function AdminDashboard({ initialRecords, role, canReview }: Props) {
+export default function AdminDashboard({ initialRecords, role, canReview, currentUserId, superAdminConfigured }: Props) {
   const [records, setRecords] = useState(initialRecords);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<'all' | ReviewStatus>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const filteredRecords = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -85,8 +109,12 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
   };
 
   const exportCsv = () => {
-    const headers: (keyof DashboardRecord)[] = ['id', 'approvalStatus', 'outletId', 'facilityName', 'interviewerCode', 'district', 'county', 'subCounty', 'scenario', 'enteredByEmail', 'enteredByUserId', 'enteredAt', 'reviewedByEmail', 'reviewedAt'];
-    const escapeCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const headers = Array.from(new Set(filteredRecords.flatMap((record) => Object.keys(record))));
+    const escapeCell = (value: unknown) => {
+      const text = formatValue(value);
+      const safeText = /^[=+@\-\t\r]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    };
     const csv = [headers.join(','), ...filteredRecords.map((record) => headers.map((header) => escapeCell(record[header])).join(','))].join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
@@ -106,11 +134,21 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
         </div>
         <div className="grid grid-cols-2 gap-3 sm:flex">
           <Link href="/data" className="flex min-h-12 items-center justify-center rounded-xl border border-white/10 px-4 text-center text-xs font-bold uppercase tracking-wider text-primary hover:bg-white/5 sm:px-5 sm:tracking-widest">Detailed data</Link>
+          {(role === 'admin' || role === 'super_admin') && <Link href="/admin/users" className="flex min-h-12 items-center justify-center rounded-xl border border-white/10 px-4 text-center text-xs font-bold uppercase tracking-wider text-primary hover:bg-white/5 sm:px-5 sm:tracking-widest">Manage users</Link>}
           <button type="button" onClick={exportCsv} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-secondary px-4 text-xs font-bold uppercase tracking-wider text-on-secondary sm:px-5 sm:tracking-widest">
             <Download className="h-4 w-4" /> Export view
           </button>
         </div>
       </header>
+
+      <section aria-label="Account access" className="mb-8 rounded-2xl border border-white/10 bg-surface-container-lowest/70 p-5 text-sm text-on-surface-variant">
+        <p>Signed in as <strong className="text-primary">{role.replace('_', ' ')}</strong>. Your Clerk user ID is <code className="break-all text-secondary">{currentUserId}</code>.</p>
+        <p className="mt-2">
+          {role === 'super_admin' ? 'Super admin access is active for this account.' : superAdminConfigured ?
+            'This account does not match the configured super admin account.' :
+            'No super admin account is configured for this deployment.'}
+        </p>
+      </section>
 
       <section aria-label="Submission summary" className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
         {([['Total', counts.total], ['Pending', counts.pending], ['Approved', counts.approved], ['Rejected', counts.rejected], ['Collectors', counts.collectors]] as const).map(([label, value]) => (
@@ -153,6 +191,10 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
                   <div><dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Scenario</dt><dd className="mt-1 text-primary">{record.scenario ? `Scenario ${record.scenario}` : '—'}</dd></div>
                   <div className="col-span-2"><dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Submitted (UTC)</dt><dd className="mt-1 text-primary">{new Date(record.enteredAt ?? record.createdAt).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' })}</dd></div>
                 </dl>
+                <button type="button" onClick={() => setExpandedId(expandedId === record.id ? null : record.id)} aria-expanded={expandedId === record.id} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-white/10 text-xs font-bold text-secondary">
+                  {expandedId === record.id ? <>Hide all fields <ChevronUp className="h-4 w-4" /></> : <>View all fields <ChevronDown className="h-4 w-4" /></>}
+                </button>
+                {expandedId === record.id && <div className="mt-3"><RecordFields record={record} /></div>}
                 {canReview ? (
                   <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
                     <button type="button" disabled={updatingId === record.id || recordStatus === 'approved'} onClick={() => updateStatus(record.id, 'approved')} className="flex min-h-11 items-center justify-center gap-1 rounded-lg border border-emerald-300/20 text-xs font-bold text-emerald-200 disabled:opacity-30"><Check className="h-4 w-4" /> Approve</button>
@@ -173,13 +215,17 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
               {filteredRecords.map((record) => {
                 const recordStatus = record.approvalStatus ?? 'pending';
                 return (
-                  <tr key={record.id} className="align-top hover:bg-white/[0.025]">
+                  <Fragment key={record.id}>
+                  <tr className="align-top hover:bg-white/[0.025]">
                     <td className="px-5 py-4"><span className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold uppercase ${STATUS_STYLES[recordStatus]}`}>{recordStatus}</span></td>
                     <td className="px-5 py-4 text-sm"><p className="font-semibold text-primary">{record.enteredByEmail ?? 'Email unavailable'}</p><p className="mt-1 max-w-56 truncate font-mono text-xs text-on-surface-variant" title={record.enteredByUserId}>{record.enteredByUserId ?? 'Legacy record'}</p></td>
                     <td className="px-5 py-4 text-sm"><p className="font-semibold text-primary">{record.outletId ?? 'No outlet ID'}</p><p className="mt-1 text-on-surface-variant">{[record.district, record.county, record.subCounty].filter(Boolean).join(', ') || 'Location unavailable'}</p></td>
                     <td className="px-5 py-4 text-sm text-on-surface-variant">{record.scenario ? `Scenario ${record.scenario}` : '—'}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-on-surface-variant">{new Date(record.enteredAt ?? record.createdAt).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' })}</td>
                     <td className="px-5 py-4">
+                      <button type="button" onClick={() => setExpandedId(expandedId === record.id ? null : record.id)} aria-expanded={expandedId === record.id} className="mb-2 flex items-center gap-1 text-xs font-bold text-secondary">
+                        {expandedId === record.id ? <>Hide fields <ChevronUp className="h-4 w-4" /></> : <>All fields <ChevronDown className="h-4 w-4" /></>}
+                      </button>
                       {canReview ? <div className="flex gap-2">
                         <button type="button" disabled={updatingId === record.id || recordStatus === 'approved'} onClick={() => updateStatus(record.id, 'approved')} aria-label={`Approve record ${record.id}`} className="rounded-lg border border-emerald-300/20 p-2 text-emerald-200 hover:bg-emerald-300/10 disabled:opacity-30"><Check className="h-4 w-4" /></button>
                         <button type="button" disabled={updatingId === record.id || recordStatus === 'rejected'} onClick={() => updateStatus(record.id, 'rejected')} aria-label={`Reject record ${record.id}`} className="rounded-lg border border-rose-300/20 p-2 text-rose-200 hover:bg-rose-300/10 disabled:opacity-30"><X className="h-4 w-4" /></button>
@@ -187,6 +233,8 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
                       </div> : <span className="inline-flex items-center gap-2 text-xs text-on-surface-variant"><ShieldCheck className="h-4 w-4" /> Read only</span>}
                     </td>
                   </tr>
+                  {expandedId === record.id && <tr><td colSpan={6} className="px-5 py-5"><RecordFields record={record} /></td></tr>}
+                  </Fragment>
                 );
               })}
             </tbody>

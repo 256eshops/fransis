@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentAppUser } from '@/lib/auth';
+import { canReadAllRecords } from '@/lib/rbac';
 import type { data_records } from '@/generated/prisma';
 
 type DataRecordResponse = {
@@ -14,12 +15,15 @@ const REVIEW_STATUSES = new Set(['pending', 'approved', 'rejected']);
 
 export async function GET() {
   try {
-    const { userId } = await getCurrentAppUser();
+    const { userId, role } = await getCurrentAppUser();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const records = await prisma.data_records.findMany({
+      where: canReadAllRecords(role) ? undefined : {
+        payload: { path: ['enteredByUserId'], equals: userId },
+      },
       orderBy: {
         created_at: 'asc',
       },
@@ -32,7 +36,7 @@ export async function GET() {
         ...(row.payload as any ?? {}),
       }));
 
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Error loading data:', error);
     return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
@@ -46,14 +50,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body: unknown = await request.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'A submission object is required' }, { status: 400 });
+    }
+    const submission = { ...body } as Record<string, unknown>;
+    for (const key of ['id', 'createdAt', 'approvalStatus', 'enteredByUserId', 'enteredByEmail', 'enteredByRole', 'enteredAt', 'reviewedByUserId', 'reviewedByEmail', 'reviewedByRole', 'reviewedAt', 'auditTrail', 'auditVersion']) {
+      delete submission[key];
+    }
     const id = crypto.randomUUID();
 
     const record = await prisma.data_records.create({
       data: {
         id,
         payload: {
-          ...(body ?? {}),
+          ...submission,
           approvalStatus: 'pending',
           enteredByUserId: userId,
           enteredByEmail: email ?? null,

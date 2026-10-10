@@ -1,25 +1,36 @@
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
+import { canManageUsers, canReviewRecords, resolveAppRole, type AppRole } from '@/lib/rbac';
 
-export type AppRole = 'collector' | 'reviewer' | 'admin' | 'super_admin';
-
-const REVIEW_ROLES = new Set<AppRole>(['reviewer', 'admin', 'super_admin']);
-
-type RoleClaims = {
-  metadata?: { role?: AppRole };
-  publicMetadata?: { role?: AppRole };
-};
+export type { AppRole } from '@/lib/rbac';
 
 export async function getCurrentAppUser() {
-  const { userId, sessionClaims } = await auth();
-  const configuredSuperAdminId = process.env.SUPER_ADMIN_CLERK_USER_ID;
-  const claims = sessionClaims as RoleClaims | undefined;
-  const metadataRole = claims?.metadata?.role ?? claims?.publicMetadata?.role;
-  const role: AppRole = userId && configuredSuperAdminId === userId ? 'super_admin' : metadataRole ?? 'collector';
+  const { userId } = await auth();
+  const configuredSuperAdminId = process.env.SUPER_ADMIN_CLERK_USER_ID?.trim();
+  let metadataRole: unknown;
+  let email: string | undefined;
+  let roleCheckAvailable = true;
+
+  if (userId) {
+    try {
+      const user = await (await clerkClient()).users.getUser(userId);
+      metadataRole = user.publicMetadata?.role;
+      email = user.primaryEmailAddress?.emailAddress;
+    } catch (error) {
+      // Elevated roles fail closed if Clerk cannot confirm current metadata.
+      roleCheckAvailable = false;
+      console.error('Unable to load current Clerk user metadata:', error);
+    }
+  }
+
+  const role: AppRole = resolveAppRole(userId, configuredSuperAdminId, metadataRole);
 
   return {
     userId,
     role,
-    canReview: REVIEW_ROLES.has(role),
-    email: sessionClaims?.email as string | undefined,
+    canReview: canReviewRecords(role),
+    canManageUsers: canManageUsers(role),
+    superAdminConfigured: Boolean(configuredSuperAdminId),
+    roleCheckAvailable,
+    email,
   };
 }

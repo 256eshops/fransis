@@ -1,12 +1,13 @@
 import AdminDashboard, { type DashboardRecord } from '@/components/AdminDashboard';
 import prisma from '@/lib/prisma';
 import { getCurrentAppUser } from '@/lib/auth';
+import { canReadAllRecords } from '@/lib/rbac';
 import type { data_records } from '@/generated/prisma';
 
 type RecordPayload = Omit<DashboardRecord, 'id' | 'createdAt'>;
 
 export default async function DashboardPage() {
-  const { userId, role, canReview } = await getCurrentAppUser();
+  const { userId, role, canReview, superAdminConfigured } = await getCurrentAppUser();
 
   if (!userId) {
     return (
@@ -20,6 +21,9 @@ export default async function DashboardPage() {
   }
 
   const records = await prisma.data_records.findMany({
+    where: canReadAllRecords(role) ? undefined : {
+      payload: { path: ['enteredByUserId'], equals: userId },
+    },
     orderBy: { created_at: 'desc' },
   });
   const visibleRecords = records
@@ -29,5 +33,5 @@ export default async function DashboardPage() {
       ...(record.payload as RecordPayload),
     }));
 
-  return <AdminDashboard initialRecords={visibleRecords} role={role} canReview={canReview} />;
+  return <AdminDashboard initialRecords={visibleRecords} role={role} canReview={canReview} currentUserId={userId} superAdminConfigured={superAdminConfigured} />;
 }

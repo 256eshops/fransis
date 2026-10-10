@@ -7,27 +7,31 @@ import { Download, ArrowUpDown, Search, ChevronDown, ChevronUp } from "lucide-re
 export default function DataPage() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' });
   const [expandedRecord, setExpandedRecord] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
+      setLoadError('');
       try {
         const response = await fetch('/api/data');
-        if (response.ok) {
-          const result = await response.json();
-          setData(result);
-        }
+        if (!response.ok) throw new Error(response.status === 401 ? 'Sign in to view submissions.' : 'Unable to load submissions from the database.');
+        const result = await response.json();
+        setData(result);
       } catch (error) {
         console.error("Failed to fetch data", error);
+        setLoadError(error instanceof Error ? error.message : 'Unable to load submissions.');
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [retryCount]);
 
   const downloadCSV = () => {
     if (data.length === 0) return;
@@ -121,6 +125,11 @@ export default function DataPage() {
         {loading ? (
           <div className="flex justify-center items-center h-64">
             <div className="w-12 h-12 border-4 border-secondary border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-[2rem] border border-rose-300/30 bg-rose-300/10 p-8 text-rose-200">
+            <p>{loadError}</p>
+            <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="mt-4 rounded-xl border border-rose-300/30 px-4 py-2 font-bold">Retry</button>
           </div>
         ) : data.length === 0 ? (
           <div className="bg-surface-container-lowest/50 p-12 rounded-[2rem] border border-white/5 text-center">

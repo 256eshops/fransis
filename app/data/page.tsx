@@ -3,7 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, ArrowUpDown, Search, ChevronDown, ChevronUp } from "lucide-react";
-import { formatCsvCell, getRecordFieldTitle } from "@/lib/record-presentation";
+import { formatCsvCell, getDataReportEntries, getRecordFieldTitle } from "@/lib/record-presentation";
+
+const SUMMARY_FIELDS = new Set(['id', 'outletId', 'interviewerCode', 'district', 'county', 'scenario', 'date', 'time', 'createdAt']);
+
+function detailEntries(record: Record<string, unknown>): [string, unknown][] {
+  return getDataReportEntries(record).filter(([key]) => !SUMMARY_FIELDS.has(key));
+}
 
 export default function DataPage() {
   const [data, setData] = useState<any[]>([]);
@@ -38,13 +44,14 @@ export default function DataPage() {
     if (data.length === 0) return;
     
     const allKeys = new Set<string>();
-    data.forEach(item => Object.keys(item).forEach(key => allKeys.add(key)));
+    data.forEach((item) => getDataReportEntries(item).forEach(([key]) => allKeys.add(key)));
     const headers = Array.from(allKeys);
     
     const csvRows = [headers.map((header) => formatCsvCell(getRecordFieldTitle(header))).join(',')];
     
     data.forEach(row => {
-      const values = headers.map((header) => formatCsvCell(row[header]));
+      const displayRow = Object.fromEntries(getDataReportEntries(row));
+      const values = headers.map((header) => formatCsvCell(displayRow[header]));
       csvRows.push(values.join(','));
     });
     
@@ -163,10 +170,10 @@ export default function DataPage() {
                     </button>
                     {expandedRecord === record.id && (
                       <dl className="mt-4 grid gap-3 border-t border-white/10 pt-4">
-                        {Object.entries(record).filter(([key]) => !['id', 'outletId', 'interviewerCode', 'district', 'county', 'scenario', 'date', 'time', 'createdAt'].includes(key)).map(([key, value]) => (
+                        {detailEntries(record).map(([key, value]) => (
                           <div key={key} className="rounded-lg bg-surface-container-high p-3">
                             <dt className="text-xs font-bold leading-5 text-on-surface-variant">{getRecordFieldTitle(key)}</dt>
-                            <dd className="mt-1 break-words text-sm text-primary">{value === null || value === undefined || value === '' ? 'Not provided' : Array.isArray(value) ? value.join(', ') : String(value)}</dd>
+                            <dd className="mt-1 break-words text-sm text-primary">{value === null || value === undefined || value === '' ? key === 'collectorEmail' ? 'Email unavailable' : 'Not provided' : Array.isArray(value) ? value.join(', ') : String(value)}</dd>
                           </div>
                         ))}
                       </dl>
@@ -233,16 +240,14 @@ export default function DataPage() {
                                 Full Submission Details
                               </h4>
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                {Object.entries(record)
-                                  .filter(([k]) => !['id', 'outletId', 'interviewerCode', 'district', 'county', 'scenario', 'date', 'time', 'createdAt'].includes(k))
-                                  .map(([key, value]) => (
+                                {detailEntries(record).map(([key, value]) => (
                                   <div key={key} className="bg-surface-container-high p-4 rounded-xl border border-white/5">
                                     <span className="mb-2 block text-xs font-bold leading-5 text-on-surface-variant">
                                       {getRecordFieldTitle(key)}
                                     </span>
                                     <span className="block text-sm text-primary break-words font-medium">
                                       {value === null || value === undefined || value === '' ? (
-                                        <span className="text-on-surface-variant/50 italic">Not provided</span>
+                                        <span className="text-on-surface-variant/50 italic">{key === 'collectorEmail' ? 'Email unavailable' : 'Not provided'}</span>
                                       ) : typeof value === 'boolean' ? (
                                         value ? 'Yes' : 'No'
                                       ) : Array.isArray(value) ? (

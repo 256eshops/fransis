@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getCurrentAppUser } from '@/lib/auth';
 import { canReadAllRecords } from '@/lib/rbac';
+import { withCollectorIdentities } from '@/lib/collector-identities';
 import type { data_records } from '@/generated/prisma';
 
 type DataRecordResponse = {
@@ -36,7 +37,7 @@ export async function GET() {
         ...(row.payload as any ?? {}),
       }));
 
-    return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await withCollectorIdentities(data), { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Error loading data:', error);
     return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'A submission object is required' }, { status: 400 });
     }
     const submission = { ...body } as Record<string, unknown>;
-    for (const key of ['id', 'createdAt', 'approvalStatus', 'enteredByUserId', 'enteredByEmail', 'enteredByRole', 'enteredAt', 'reviewedByUserId', 'reviewedByEmail', 'reviewedByRole', 'reviewedAt', 'auditTrail', 'auditVersion']) {
+    for (const key of ['id', 'createdAt', 'approvalStatus', 'enteredByUserId', 'enteredByEmail', 'enteredByRole', 'enteredAt', 'collectorName', 'collectorEmail', 'reviewedByUserId', 'reviewedByEmail', 'reviewedByRole', 'reviewedAt', 'auditTrail', 'auditVersion']) {
       delete submission[key];
     }
     const id = crypto.randomUUID();

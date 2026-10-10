@@ -67,7 +67,7 @@ const FIELD_TITLES: Record<string, string> = {
   enteredByRole: 'Collector role at submission',
   enteredAt: 'Submitted at (UTC)',
   collectorName: 'Collector name',
-  collectorEmail: 'Current collector email',
+  collectorEmail: 'Collector email',
   reviewedByUserId: 'Reviewer Clerk user ID',
   reviewedByEmail: 'Reviewer email',
   reviewedByRole: 'Reviewer role',
@@ -75,6 +75,15 @@ const FIELD_TITLES: Record<string, string> = {
   auditVersion: 'Audit version',
   auditTrail: 'Review history',
 };
+
+const HIDDEN_COLLECTOR_FIELDS = new Set(['enteredByUserId', 'enteredByEmail', 'collectorName', 'collectorEmail']);
+
+export function getDataReportEntries(record: Record<string, unknown>): [string, unknown][] {
+  return [
+    ['collectorEmail', record.collectorEmail || record.enteredByEmail || null],
+    ...Object.entries(record).filter(([key]) => !HIDDEN_COLLECTOR_FIELDS.has(key)),
+  ];
+}
 
 export function getRecordFieldTitle(key: string): string {
   if (Object.hasOwn(FIELD_TITLES, key)) return FIELD_TITLES[key];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatCsvCell, getRecordFieldTitle } from '../lib/record-presentation.ts';
+import { formatCsvCell, getDataReportEntries, getRecordFieldTitle } from '../lib/record-presentation.ts';
 
 test('scenario and submission keys use readable report titles', () => {
   assert.equal(getRecordFieldTitle('s3_3_1'), '3.1 Was artemether-lumefantrine (Coartem) in stock?');
@@ -16,4 +16,15 @@ test('CSV cells preserve readable titles and escape quoted or formula-like conte
   assert.equal(formatCsvCell('Asked "client" to return'), '"Asked ""client"" to return"');
   assert.equal(formatCsvCell('=1+1'), '"\'=1+1"');
   assert.equal(formatCsvCell(null), '""');
+});
+
+test('data reports use a resolved collector email without displaying the Clerk ID', () => {
+  const entries = getDataReportEntries({
+    id: 'record-1', enteredByUserId: 'user_123', enteredByEmail: null,
+    collectorEmail: 'collector@example.org', collectorName: 'Collector', outletId: 'OUT-1',
+  });
+  assert.equal(entries[0][0], 'collectorEmail');
+  assert.equal(entries[0][1], 'collector@example.org');
+  assert.equal(entries.some(([key]) => key === 'enteredByUserId' || key === 'enteredByEmail'), false);
+  assert.equal(getDataReportEntries({ enteredByEmail: 'saved@example.org' })[0][1], 'saved@example.org');
 });

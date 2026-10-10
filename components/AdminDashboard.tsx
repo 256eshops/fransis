@@ -4,7 +4,7 @@ import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronDown, ChevronUp, Download, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import type { AppRole } from '@/lib/auth';
-import { formatCsvCell, getRecordFieldTitle } from '@/lib/record-presentation';
+import { formatCsvCell, getDataReportEntries, getRecordFieldTitle } from '@/lib/record-presentation';
 
 type ReviewStatus = 'pending' | 'approved' | 'rejected';
 
@@ -48,10 +48,10 @@ function formatValue(value: unknown): string {
 function RecordFields({ record }: { record: DashboardRecord }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {Object.entries(record).map(([key, value]) => (
+      {getDataReportEntries(record).map(([key, value]) => (
         <div key={key} className="min-w-0 rounded-xl border border-white/5 bg-surface-container-high p-3">
           <dt className="mb-1 break-words text-xs font-bold text-on-surface-variant">{getRecordFieldTitle(key)}</dt>
-          <dd className="break-words text-sm text-primary">{formatValue(value)}</dd>
+          <dd className="break-words text-sm text-primary">{key === 'collectorEmail' && !value ? 'Email unavailable' : formatValue(value)}</dd>
         </div>
       ))}
     </dl>
@@ -123,9 +123,10 @@ export default function AdminDashboard({ initialRecords, role, canReview, curren
   };
 
   const exportCsv = () => {
-    const headers = Array.from(new Set(filteredRecords.flatMap((record) => Object.keys(record))));
+    const displayRecords = filteredRecords.map((record) => Object.fromEntries(getDataReportEntries(record)));
+    const headers = Array.from(new Set(displayRecords.flatMap((record) => Object.keys(record))));
     const csv = [headers.map((header) => formatCsvCell(getRecordFieldTitle(header))).join(','),
-      ...filteredRecords.map((record) => headers.map((header) => formatCsvCell(record[header])).join(','))].join('\n');
+      ...displayRecords.map((record) => headers.map((header) => formatCsvCell(record[header])).join(','))].join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;

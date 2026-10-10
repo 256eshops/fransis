@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, ArrowUpDown, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { formatCsvCell, getRecordFieldTitle } from "@/lib/record-presentation";
 
 export default function DataPage() {
   const [data, setData] = useState<any[]>([]);
@@ -40,21 +41,10 @@ export default function DataPage() {
     data.forEach(item => Object.keys(item).forEach(key => allKeys.add(key)));
     const headers = Array.from(allKeys);
     
-    const csvRows = [];
-    csvRows.push(headers.join(','));
+    const csvRows = [headers.map((header) => formatCsvCell(getRecordFieldTitle(header))).join(',')];
     
     data.forEach(row => {
-      const values = headers.map(header => {
-        const val = row[header];
-        let strVal = '';
-        if (Array.isArray(val)) {
-          strVal = val.join('; ');
-        } else {
-          strVal = '' + (val ?? '');
-        }
-        const escaped = strVal.replace(/"/g, '""');
-        return `"${escaped}"`;
-      });
+      const values = headers.map((header) => formatCsvCell(row[header]));
       csvRows.push(values.join(','));
     });
     
@@ -68,6 +58,7 @@ export default function DataPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const requestSort = (key: string) => {
@@ -92,13 +83,6 @@ export default function DataPage() {
     const searchString = `${item.outletId} ${item.facilityName ?? ''} ${item.interviewerCode} ${item.district} ${item.county} ${item.subCounty}`.toLowerCase();
     return searchString.includes(searchTerm.toLowerCase());
   });
-
-  const formatKeyName = (key: string) => {
-    return key
-      .replace(/_/g, ' ')
-      .replace(/([A-Z])/g, ' $1')
-      .replace(/^./, str => str.toUpperCase());
-  };
 
   return (
     <>
@@ -181,7 +165,7 @@ export default function DataPage() {
                       <dl className="mt-4 grid gap-3 border-t border-white/10 pt-4">
                         {Object.entries(record).filter(([key]) => !['id', 'outletId', 'interviewerCode', 'district', 'county', 'scenario', 'date', 'time', 'createdAt'].includes(key)).map(([key, value]) => (
                           <div key={key} className="rounded-lg bg-surface-container-high p-3">
-                            <dt className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">{formatKeyName(key)}</dt>
+                            <dt className="text-xs font-bold leading-5 text-on-surface-variant">{getRecordFieldTitle(key)}</dt>
                             <dd className="mt-1 break-words text-sm text-primary">{value === null || value === undefined || value === '' ? 'Not provided' : Array.isArray(value) ? value.join(', ') : String(value)}</dd>
                           </div>
                         ))}
@@ -253,8 +237,8 @@ export default function DataPage() {
                                   .filter(([k]) => !['id', 'outletId', 'interviewerCode', 'district', 'county', 'scenario', 'date', 'time', 'createdAt'].includes(k))
                                   .map(([key, value]) => (
                                   <div key={key} className="bg-surface-container-high p-4 rounded-xl border border-white/5">
-                                    <span className="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-2">
-                                      {formatKeyName(key)}
+                                    <span className="mb-2 block text-xs font-bold leading-5 text-on-surface-variant">
+                                      {getRecordFieldTitle(key)}
                                     </span>
                                     <span className="block text-sm text-primary break-words font-medium">
                                       {value === null || value === undefined || value === '' ? (

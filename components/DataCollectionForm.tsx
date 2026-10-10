@@ -9,6 +9,7 @@ import { ScenarioSelectionStep } from "./steps/ScenarioSelectionStep";
 import { AssessmentStep } from "./steps/AssessmentStep";
 import { OutcomesStep } from "./steps/OutcomesStep";
 import { getScenario3RequiredFields } from "@/lib/scenario3-validation";
+import { getRecordFieldTitle } from "@/lib/record-presentation";
 
 const STEPS = [
   { id: 1, name: 'Basic Information' },
@@ -17,49 +18,6 @@ const STEPS = [
   { id: 4, name: 'Assessment' },
   { id: 5, name: 'Outcomes' }
 ];
-
-const FIELD_LABELS: Record<string, string> = {
-  facilityName: "Facility name",
-  s1_1_1: "1.1 ACT in stock",
-  s1_1_2: "1.2 Level willing to dispense ACT",
-  s1_1_3: "1.3 Assessment questions asked",
-  s1_1_4: "1.6 Willingness to dispense medicine",
-  s1_1_5: "1.4 Refused ACT and referred to testing",
-  s1_1_6: "1.5 Advised testing/seeking care if not improving",
-  s1_1_7: "1.7 Willing to dispense less than full adult course",
-  s1_1_8: "1.8 Artemether/Lumefantrine tablet strength offered",
-  s1_1_9: "1.9 Minimum quantity willing to dispense",
-  s1_1_10: "1.10 Minimum dose category willing to dispense",
-  s1_1_11: "1.11 Malaria testing visibly available",
-  s1_1_12: "1.12 Action taken when ACT was not dispensed",
-  s1_1_13: "1.13 Another medicine at level 3 was antimalarial",
-  s1_1_13_yes_specify: "1.13 Specify medicine",
-  s1_1_13_no_specify: "1.13 Specify medicine/reason",
-  s2_2_1: "2.1 ACT in stock",
-  s2_2_2: "2.2 First level willing to supply ACT",
-  s2_2_3: "2.3 Assessment questions asked",
-  s2_2_4: "2.7 Willingness to dispense medicine",
-  s2_2_5: "2.4 Refused ACT and referred to testing",
-  s2_2_6: "2.5 Required child physical review",
-  s2_2_7: "2.6 Advised testing/seeking care if not improving",
-  s2_2_8: "2.8 Willing to dispense less than full child course",
-  s2_2_9: "2.9 Artemether/Lumefantrine tablet strength offered",
-  s2_2_10: "2.10 Minimum quantity willing to dispense",
-  s2_2_11: "2.11 Minimum dose category willing to dispense",
-  s2_2_12: "2.12 Malaria testing visibly available",
-  s2_2_13: "2.13 Action taken if ACT not dispensed",
-  s2_2_14: "2.14 Another medicine at level 3 was antimalarial",
-  s2_2_14_yes_specify: "2.14 Specify medicine",
-  s2_2_14_no_specify: "2.14 Specify reason",
-  s3_3_1: "3.1 ACT in stock",
-  s3_3_2: "3.2 Level willing to dispense ACT",
-  s3_3_3: "3.3 Willing to dispense less than full adult dose",
-  s3_3_4: "3.4 Artemether/Lumefantrine tablet strength offered",
-  s3_3_5: "3.5 Minimum quantity willing to dispense",
-  s3_3_6: "3.6 Minimum dose category willing to dispense",
-  s3_3_7: "3.7 Action if requested quantity not dispensed",
-  s3_3_8: "3.8 If another medicine offered, was it antimalarial"
-};
 
 export default function DataCollectionForm() {
   const router = useRouter();
@@ -78,7 +36,7 @@ export default function DataCollectionForm() {
   const s2_2_1 = methods.watch("s2_2_1");
   const s3_3_1 = methods.watch("s3_3_1");
   const values = methods.watch();
-  const readableMissingFields = missingFields.map((field) => FIELD_LABELS[field] ?? field);
+  const readableMissingFields = missingFields.map(getRecordFieldTitle);
   const shouldSubmitFromAssessment =
     currentStep === 4 &&
     ((scenario === "1" && (s1_1_1 === "No" || s1_1_1 === "Could not determine")) ||

@@ -19,6 +19,7 @@ export type DashboardRecord = {
   county?: string;
   subCounty?: string;
   outletId?: string;
+  facilityName?: string;
   interviewerCode?: string;
   scenario?: string;
   reviewedByEmail?: string | null;
@@ -49,7 +50,7 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
     return records.filter((record) => {
       const recordStatus = record.approvalStatus ?? 'pending';
       const matchesStatus = status === 'all' || recordStatus === status;
-      const searchable = [record.id, record.outletId, record.interviewerCode, record.enteredByEmail,
+      const searchable = [record.id, record.outletId, record.facilityName, record.interviewerCode, record.enteredByEmail,
         record.enteredByUserId, record.district, record.county, record.subCounty, record.scenario]
         .filter(Boolean).join(' ').toLowerCase();
       return matchesStatus && (!normalizedQuery || searchable.includes(normalizedQuery));
@@ -84,7 +85,7 @@ export default function AdminDashboard({ initialRecords, role, canReview }: Prop
   };
 
   const exportCsv = () => {
-    const headers: (keyof DashboardRecord)[] = ['id', 'approvalStatus', 'outletId', 'interviewerCode', 'district', 'county', 'subCounty', 'scenario', 'enteredByEmail', 'enteredByUserId', 'enteredAt', 'reviewedByEmail', 'reviewedAt'];
+    const headers: (keyof DashboardRecord)[] = ['id', 'approvalStatus', 'outletId', 'facilityName', 'interviewerCode', 'district', 'county', 'subCounty', 'scenario', 'enteredByEmail', 'enteredByUserId', 'enteredAt', 'reviewedByEmail', 'reviewedAt'];
     const escapeCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const csv = [headers.join(','), ...filteredRecords.map((record) => headers.map((header) => escapeCell(record[header])).join(','))].join('\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

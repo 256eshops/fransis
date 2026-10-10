@@ -85,7 +85,7 @@ export default function DataPage() {
   });
 
   const filteredData = sortedData.filter(item => {
-    const searchString = `${item.outletId} ${item.interviewerCode} ${item.district} ${item.county} ${item.subCounty}`.toLowerCase();
+    const searchString = `${item.outletId} ${item.facilityName ?? ''} ${item.interviewerCode} ${item.district} ${item.county} ${item.subCounty}`.toLowerCase();
     return searchString.includes(searchTerm.toLowerCase());
   });
 

@@ -20,7 +20,6 @@ export default async function DashboardPage() {
   }
 
   const records = await prisma.data_records.findMany({
-    where: canReview ? undefined : { payload: { path: ['enteredByUserId'], equals: userId } },
     orderBy: { created_at: 'desc' },
   });
   const visibleRecords = records
@@ -28,8 +27,7 @@ export default async function DashboardPage() {
       id: record.id,
       createdAt: record.created_at.toISOString(),
       ...(record.payload as RecordPayload),
-    }))
-    .filter((record: DashboardRecord) => canReview || record.enteredByUserId === userId);
+    }));
 
   return <AdminDashboard initialRecords={visibleRecords} role={role} canReview={canReview} />;
 }

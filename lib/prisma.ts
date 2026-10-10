@@ -2,7 +2,7 @@ import { PrismaClient } from '@/generated/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.PRISMA_DATABASE_URL ?? process.env.DATABASE_URL;
 
 const pool = new Pool({
   connectionString,

@@ -1,13 +1,18 @@
+import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 
 export function OutletDetailsStep() {
-  const { register, watch } = useFormContext();
+  const { register, unregister, watch } = useFormContext();
   
   const settingType = watch("settingType");
   const premiseType = watch("premiseType");
   const facilityNameVisible = watch("facilityNameVisible");
   const licenceDisplayed = watch("licenceDisplayed");
   const staffGender = watch("staffGender");
+
+  useEffect(() => {
+    if (facilityNameVisible === 'No') unregister('facilityName');
+  }, [facilityNameVisible, unregister]);
 
   return (
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -60,24 +65,42 @@ export function OutletDetailsStep() {
 
       {/* Verification Toggles: Glassmorphism Cards */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className={`flex items-center justify-between p-6 rounded-2xl bg-surface-container-low border-b-2 ${facilityNameVisible === 'Yes' ? 'border-secondary/20' : 'border-outline-variant/20'}`}>
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
-              <span className={`material-symbols-outlined ${facilityNameVisible === 'Yes' ? 'text-secondary' : 'text-outline'}`}>visibility</span>
+        <div className="space-y-3">
+          <div className={`flex items-center justify-between p-6 rounded-2xl bg-surface-container-low border-b-2 ${facilityNameVisible === 'Yes' ? 'border-secondary/20' : 'border-outline-variant/20'}`}>
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+                <span className={`material-symbols-outlined ${facilityNameVisible === 'Yes' ? 'text-secondary' : 'text-outline'}`}>visibility</span>
+              </div>
+              <div>
+                <p className={`font-bold ${facilityNameVisible === 'Yes' ? 'text-primary' : 'text-primary opacity-60'}`}>Facility Name Visible</p>
+                <p className="text-xs text-on-surface-variant">Exterior signage verified</p>
+              </div>
             </div>
-            <div>
-              <p className={`font-bold ${facilityNameVisible === 'Yes' ? 'text-primary' : 'text-primary opacity-60'}`}>Facility Name Visible</p>
-              <p className="text-xs text-on-surface-variant">Exterior signage verified</p>
+            <div className="flex gap-2">
+              {["Yes", "No"].map((option) => (
+                <label key={option} className="group cursor-pointer">
+                  <input type="radio" value={option} {...register("facilityNameVisible")} className="hidden" />
+                  <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface-container-highest text-on-surface-variant border border-transparent group-has-[:checked]:bg-gradient-to-br group-has-[:checked]:from-[#00E5FF] group-has-[:checked]:to-[#00b8cc] group-has-[:checked]:text-[#041329]">{option}</span>
+                </label>
+              ))}
             </div>
           </div>
-          <div className="flex gap-2">
-            {["Yes", "No"].map((option) => (
-              <label key={option} className="group cursor-pointer">
-                <input type="radio" value={option} {...register("facilityNameVisible")} className="hidden" />
-                <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface-container-highest text-on-surface-variant border border-transparent group-has-[:checked]:bg-gradient-to-br group-has-[:checked]:from-[#00E5FF] group-has-[:checked]:to-[#00b8cc] group-has-[:checked]:text-[#041329]">{option}</span>
+
+          {facilityNameVisible === 'Yes' && (
+            <div className="rounded-2xl border border-white/5 bg-surface-container-low p-6">
+              <label htmlFor="facilityName" className="mb-3 block text-xs font-bold uppercase text-on-surface-variant">
+                Facility name
               </label>
-            ))}
-          </div>
+              <input
+                id="facilityName"
+                type="text"
+                autoComplete="organization"
+                placeholder="Enter the name shown at the facility"
+                {...register("facilityName", { validate: (value) => Boolean(value?.trim()) })}
+                className="w-full rounded-xl border border-white/10 bg-surface-container-high px-5 py-4 text-primary outline-none focus:border-secondary"
+              />
+            </div>
+          )}
         </div>
 
         <div className={`flex items-center justify-between p-6 rounded-2xl bg-surface-container-low border-b-2 ${licenceDisplayed === 'Yes' ? 'border-secondary/20' : 'border-outline-variant/20'}`}>

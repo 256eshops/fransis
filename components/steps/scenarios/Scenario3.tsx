@@ -1,7 +1,8 @@
+import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 
 export function Scenario3() {
-  const { register, watch } = useFormContext();
+  const { register, unregister, watch } = useFormContext();
 
   const s3_3_1 = watch("s3_3_1");
   const s3_3_2 = watch("s3_3_2");
@@ -15,6 +16,11 @@ export function Scenario3() {
   const continueScenarioAfterStockCheck = s3_3_1 === "Yes";
   const continueWithDosageQuestions = s3_3_3 === "Yes, readily" || s3_3_3 === "Yes, reluctantly";
   const skipToActionQuestions = s3_3_3 === "No" || s3_3_3 === "Not applicable";
+  const showActionQuestions = skipToActionQuestions || (continueWithDosageQuestions && s3_3_6);
+
+  useEffect(() => {
+    if (skipToActionQuestions) unregister(["s3_3_4", "s3_3_5", "s3_3_6"]);
+  }, [skipToActionQuestions, unregister]);
 
   return (
     <div className="space-y-8 bg-surface-container-lowest/50 p-8 rounded-[2rem] border border-white/5">
@@ -85,7 +91,7 @@ export function Scenario3() {
               </div>
             )}
 
-            {(skipToActionQuestions || (continueWithDosageQuestions && s3_3_6)) && (
+            {showActionQuestions && (
               <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
                 <label className="block font-bold text-primary mb-4">3.7 If requested quantity was not dispensed, what action did the provider take? (Multiple responses allowed)</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,7 +102,7 @@ export function Scenario3() {
               </div>
             )}
 
-            {s3_3_7.length > 0 && (
+            {showActionQuestions && s3_3_7.length > 0 && (
               <div className="bg-surface-container-low p-6 rounded-2xl border border-white/5">
                 <label className="block font-bold text-primary mb-4">3.8 If another medicine was offered at level 2, was it an antimalarial?</label>
                 <div className="flex flex-wrap gap-4">

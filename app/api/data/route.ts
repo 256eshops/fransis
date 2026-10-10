@@ -14,7 +14,7 @@ const REVIEW_STATUSES = new Set(['pending', 'approved', 'rejected']);
 
 export async function GET() {
   try {
-    const { userId, canReview } = await getCurrentAppUser();
+    const { userId } = await getCurrentAppUser();
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -30,8 +30,7 @@ export async function GET() {
         id: row.id,
         createdAt: row.created_at,
         ...(row.payload as any ?? {}),
-      }))
-      .filter((record: DataRecordResponse) => canReview || record.enteredByUserId === userId);
+      }));
 
     return NextResponse.json(data);
   } catch (error) {

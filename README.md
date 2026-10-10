@@ -10,18 +10,21 @@ View your app in AI Studio: https://ai.studio/apps/716fc872-0dc8-450c-a404-fe2ea
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+**Prerequisites:** Node.js and a PostgreSQL database with the `data_records` table from `prisma/schema.prisma`.
 
 
 1. Install dependencies:
-   `npm install`
+   `npm ci`
 2. Copy env template and configure secrets:
-   `cp .env.example .env.local`
-3. Set `GEMINI_API_KEY` in `.env.local`.
-4. Add your Prisma PostgreSQL connection string in `.env.local`:
-   - `PRISMA_DATABASE_URL`
+   `cp .env.example .env`
+3. Set `PRISMA_DATABASE_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, and `CLERK_SECRET_KEY` in `.env`.
+   Existing deployments that use `DATABASE_URL` continue to work.
+4. Generate the Prisma client:
+   `npx prisma generate`
 5. Run the app:
    `npm run dev`
+
+All signed-in collectors can read submissions from the same `data_records` table. Each record keeps its collector attribution; only reviewers and admins can change review status.
 
 
 ## Prisma database
@@ -32,4 +35,4 @@ Use your Prisma Data Platform/PostgreSQL URI in local development:
 PRISMA_DATABASE_URL="postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
 ```
 
-> Do not commit real credentials into the repository. Keep them only in `.env.local`.
+> Do not commit real credentials into the repository. Keep them only in `.env`.

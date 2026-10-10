@@ -8,6 +8,7 @@ import { OutletDetailsStep } from "./steps/OutletDetailsStep";
 import { ScenarioSelectionStep } from "./steps/ScenarioSelectionStep";
 import { AssessmentStep } from "./steps/AssessmentStep";
 import { OutcomesStep } from "./steps/OutcomesStep";
+import { getScenario3RequiredFields } from "@/lib/scenario3-validation";
 
 const STEPS = [
   { id: 1, name: 'Basic Information' },
@@ -18,6 +19,7 @@ const STEPS = [
 ];
 
 const FIELD_LABELS: Record<string, string> = {
+  facilityName: "Facility name",
   s1_1_1: "1.1 ACT in stock",
   s1_1_2: "1.2 Level willing to dispense ACT",
   s1_1_3: "1.3 Assessment questions asked",
@@ -92,6 +94,7 @@ export default function DataCollectionForm() {
       fieldsToValidate = ['scenario'];
     } else if (currentStep === 2) {
       fieldsToValidate = ['settingType', 'premiseType', 'staffGender', 'providerAge', 'facilityNameVisible', 'licenceDisplayed'];
+      if (values.facilityNameVisible === 'Yes') fieldsToValidate.push('facilityName');
     } else if (currentStep === 4) {
       if (scenario === "1") {
         fieldsToValidate = ['s1_1_1'];
@@ -159,16 +162,7 @@ export default function DataCollectionForm() {
           }
         }
       } else if (scenario === "3") {
-        fieldsToValidate = ['s3_3_1'];
-        if (values.s3_3_1 === 'Yes') {
-          fieldsToValidate.push('s3_3_2');
-          if (values.s3_3_2) fieldsToValidate.push('s3_3_3');
-          if (values.s3_3_3) fieldsToValidate.push('s3_3_4');
-          if (values.s3_3_4) fieldsToValidate.push('s3_3_5');
-          if (values.s3_3_5) fieldsToValidate.push('s3_3_6');
-          if (values.s3_3_6) fieldsToValidate.push('s3_3_7');
-          if (values.s3_3_7 && values.s3_3_7.length > 0) fieldsToValidate.push('s3_3_8');
-        }
+        fieldsToValidate = getScenario3RequiredFields(values);
       }
     } else if (currentStep === 5) {
       if (scenario === "1") fieldsToValidate = ['s1_outcome_a', 's1_outcome_b'];
@@ -181,7 +175,8 @@ export default function DataCollectionForm() {
     const missing = fieldsToValidate.filter((field) => {
       const value = formValues[field];
       if (Array.isArray(value)) return value.length === 0;
-      return value === undefined || value === null || value === '';
+      if (typeof value === 'string') return value.trim() === '';
+      return value === undefined || value === null;
     });
     const hasAllRequiredValues = missing.length === 0;
     

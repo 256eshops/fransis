@@ -7,6 +7,7 @@ const FIELD_TITLES: Record<string, string> = {
   district: 'District',
   county: 'County',
   subCounty: 'Sub-county',
+  preciseLocationArea: 'Precise location area',
   settingType: 'Setting type',
   premiseType: 'Type of premise',
   facilityNameVisible: 'Facility name visible',
